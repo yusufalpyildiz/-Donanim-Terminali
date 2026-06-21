@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oyun Bağımlılığı — Donanım Terminali</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan:   #00ffff;
+      --pink:   #ff00ff;
+      --green:  #00ff88;
+      --red:    #ff3333;
+      --orange: #ff8800;
+      --bg:     #05050a;
+      --panel:  rgba(8, 8, 18, 0.82);
+      --bc:     rgba(0, 255, 255, 0.20);
+      --bp:     rgba(255, 0, 255, 0.28);
+      --br:     rgba(255, 51, 51, 0.30);
+      --text:   #dde4ff;
+      --muted:  #4a5080;
+      --mono:   'Share Tech Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(0,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 20px 60px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+      pointer-events: none; z-index: 9999;
+    }
+    .page-wrap { width: 100%; max-width: 900px; }
+
+    /* ── GLASS ── */
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--bc); border-radius: 12px;
+      box-shadow: 0 0 22px rgba(0,255,255,0.06);
+      position: relative; overflow: hidden;
+    }
+    .glass::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: 0.4;
+    }
+    .glass.red-glow { border-color: var(--br); box-shadow: 0 0 24px rgba(255,51,51,0.10), inset 0 0 30px rgba(255,51,51,0.04); }
+    .glass.red-glow::before { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+    .glass.pink-glow { border-color: var(--bp); box-shadow: 0 0 24px rgba(255,0,255,0.08); }
+    .glass.pink-glow::before { background: linear-gradient(90deg, transparent, var(--pink), transparent); }
+
+    /* ── HEADER ── */
+    .header { padding: 20px 30px; text-align: center; margin-bottom: 22px; }
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(16px, 2.6vw, 26px); font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 14px var(--cyan), 0 0 32px rgba(0,255,255,0.3);
+      letter-spacing: 4px;
+    }
+    .header-sub { font-family: var(--mono); font-size: 11px; color: rgba(0,255,255,0.38); letter-spacing: 3px; margin-top: 6px; }
+
+    /* ── BACK BTN ── */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; margin-bottom: 22px;
+      background: transparent; border: 1px solid rgba(0,255,255,0.28); border-radius: 8px;
+      color: rgba(0,255,255,0.65); font-family: 'Orbitron', sans-serif;
+      font-size: 11px; letter-spacing: 2px; text-decoration: none; cursor: pointer;
+      transition: all 0.25s;
+    }
+    .back-btn:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 14px rgba(0,255,255,0.18); transform: translateX(-3px); }
+
+    /* ── SECTION BLOCK ── */
+    .section { padding: 28px 30px; margin-bottom: 18px; }
+    .section-title {
+      font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(0,255,255,0.25), transparent); }
+    .section-title.red  { color: var(--red);  text-shadow: 0 0 8px rgba(255,51,51,0.6); }
+    .section-title.red::after { background: linear-gradient(90deg, rgba(255,51,51,0.3), transparent); }
+    .section-title.cyan { color: var(--cyan); text-shadow: 0 0 8px rgba(0,255,255,0.5); }
+    .section-title.pink { color: var(--pink); text-shadow: 0 0 8px rgba(255,0,255,0.5); }
+    .section-title.pink::after { background: linear-gradient(90deg, rgba(255,0,255,0.3), transparent); }
+    .section-title.green { color: var(--green); text-shadow: 0 0 8px rgba(0,255,136,0.5); }
+    .section-title.green::after { background: linear-gradient(90deg, rgba(0,255,136,0.3), transparent); }
+
+    /* ── HERO WARNING ── */
+    .hero-warning {
+      padding: 22px 28px; margin-bottom: 18px; border-radius: 12px;
+      background: rgba(255,30,30,0.07); border: 1px solid rgba(255,51,51,0.45);
+      box-shadow: 0 0 30px rgba(255,30,30,0.08), inset 0 0 40px rgba(255,30,30,0.04);
+      position: relative; overflow: hidden;
+      animation: hero-pulse 3s ease-in-out infinite;
+    }
+    @keyframes hero-pulse { 0%,100%{border-color:rgba(255,51,51,0.45);} 50%{border-color:rgba(255,51,51,0.7);} }
+    .hero-warning::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+    }
+    .hero-warning-label {
+      font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 3px;
+      color: var(--red); margin-bottom: 8px; text-shadow: 0 0 8px rgba(255,51,51,0.6);
+    }
+    .hero-warning h2 {
+      font-family: 'Orbitron', sans-serif; font-size: clamp(15px, 2.5vw, 22px); font-weight: 900;
+      color: #fff; letter-spacing: 2px; margin-bottom: 12px;
+      text-shadow: 0 0 14px rgba(255,255,255,0.2);
+    }
+    .hero-warning p { font-size: 15px; color: rgba(220,200,200,0.85); line-height: 1.7; }
+
+    /* ── BODY TEXT ── */
+    .body-text { font-size: 15px; color: rgba(200,210,240,0.85); line-height: 1.75; margin-bottom: 16px; }
+    .body-text strong { color: var(--cyan); font-weight: 600; }
+
+    /* ── SYMPTOM LIST ── */
+    .symptom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .symptom-card {
+      padding: 14px 16px; border-radius: 8px;
+      background: rgba(255,30,30,0.05); border: 1px solid rgba(255,51,51,0.18);
+      transition: all 0.25s;
+    }
+    .symptom-card:hover { border-color: rgba(255,51,51,0.4); background: rgba(255,30,30,0.09); }
+    .symptom-icon { font-size: 18px; margin-bottom: 8px; display: block; }
+    .symptom-title { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 1.5px; color: var(--red); margin-bottom: 5px; }
+    .symptom-text  { font-size: 12px; color: rgba(200,180,180,0.80); line-height: 1.55; font-family: var(--mono); }
+
+    /* ── RISK PANELS ── */
+    .risk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .risk-panel { padding: 18px 20px; border-radius: 8px; background: rgba(0,0,10,0.5); }
+    .risk-panel.psych { border: 1px solid rgba(255,0,255,0.22); }
+    .risk-panel.social { border: 1px solid rgba(255,136,0,0.22); }
+    .risk-title { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; margin-bottom: 12px; }
+    .risk-title.psych { color: var(--pink); }
+    .risk-title.social { color: var(--orange); }
+    .risk-item { display: flex; gap: 10px; margin-bottom: 10px; font-size: 13px; color: rgba(200,195,230,0.80); line-height: 1.4; }
+    .risk-dot-s { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+    .risk-dot-s.p { background: var(--pink); box-shadow: 0 0 5px var(--pink); }
+    .risk-dot-s.o { background: var(--orange); box-shadow: 0 0 5px var(--orange); }
+
+    /* ── HABIT CARDS ── */
+    .habit-list { display: flex; flex-direction: column; gap: 10px; }
+    .habit-card {
+      display: flex; align-items: flex-start; gap: 14px;
+      padding: 14px 18px; border-radius: 8px;
+      background: rgba(0,255,136,0.04); border: 1px solid rgba(0,255,136,0.15);
+      transition: all 0.25s;
+    }
+    .habit-card:hover { border-color: rgba(0,255,136,0.35); background: rgba(0,255,136,0.07); }
+    .habit-num {
+      font-family: 'Orbitron', sans-serif; font-size: 20px; font-weight: 900;
+      color: var(--green); text-shadow: 0 0 10px rgba(0,255,136,0.5);
+      flex-shrink: 0; line-height: 1; padding-top: 2px;
+    }
+    .habit-body { flex: 1; }
+    .habit-title { font-family: 'Orbitron', sans-serif; font-size: 11px; letter-spacing: 1.5px; color: var(--green); margin-bottom: 5px; }
+    .habit-text  { font-size: 13px; color: rgba(180,220,200,0.80); line-height: 1.55; }
+
+    /* ── WHO CRITERIA ── */
+    .who-box {
+      padding: 18px 22px; border-radius: 8px; margin-top: 16px;
+      background: rgba(0,255,255,0.04); border: 1px solid rgba(0,255,255,0.20);
+      font-family: var(--mono); font-size: 12px; color: rgba(0,255,255,0.70); line-height: 2;
+    }
+    .who-box strong { color: var(--cyan); }
+
+    /* ── ANIM ── */
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
+    .anim { animation: fadeInUp 0.55s ease forwards; }
+    .anim-d1 { animation-delay: 0.05s; opacity: 0; }
+    .anim-d2 { animation-delay: 0.15s; opacity: 0; }
+    .anim-d3 { animation-delay: 0.25s; opacity: 0; }
+    .anim-d4 { animation-delay: 0.35s; opacity: 0; }
+    .anim-d5 { animation-delay: 0.45s; opacity: 0; }
+
+    @media (max-width: 640px) {
+      .symptom-grid { grid-template-columns: 1fr; }
+      .risk-grid     { grid-template-columns: 1fr; }
+      .section { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header class="glass header anim">
+    <h1>⚡ DONANIM TERMİNALİ ⚡</h1>
+    <div class="header-sub">MODÜl 02 · OYUNCU SAĞLIĞI VE DAVRANIŞ ANALİZİ</div>
+  </header>
+
+  <a class="back-btn anim anim-d1" href="index.html">← GERİ DÖN</a>
+
+  <!-- HERO WARNING -->
+  <div class="hero-warning anim anim-d1">
+    <div class="hero-warning-label">⚠ SİSTEM UYARISI — DAVRANIŞSAL RİSK ANALİZİ</div>
+    <h2>OYUN BAĞIMLILIĞI ANALİZİ</h2>
+    <p>Dijital sistemler yüksek performans sunar. Ancak sistemin sürekli çevrimiçi kalması, kullanıcıyı zaman çizelgesinin dışına taşıyabilir. Bu modül, <strong style="color:#ff8888">oyun bağımlılığı risklerini</strong> ve bilinçli kullanım protokollerini tanımlar.</p>
+  </div>
+
+  <!-- BÖLÜM 1: NEDİR -->
+  <div class="glass section anim anim-d2">
+    <div class="section-title cyan">⬡ OYUN BAĞIMLILIĞI NEDİR?</div>
+    <p class="body-text">
+      Oyun bağımlılığı (Gaming Disorder), <strong>Dünya Sağlık Örgütü (WHO)</strong> tarafından 2019 yılında ICD-11 sınıflandırmasına resmi olarak dahil edilmiştir. Kontrol kaybı, yaşamın diğer alanlarının ihmal edilmesi ve olumsuz sonuçlara rağmen oyuna devam edilmesi ile karakterizedir.
+    </p>
+    <p class="body-text">
+      Yüksek performanslı donanım, daha uzun oturum sürelerini ve daha derin immersiyonu mümkün kılar. Bu durum, <strong>risk eşiğini düşürür</strong> — sistem ne kadar güçlüyse, kullanıcı o kadar uzun süre ekrana bağlı kalabilir.
+    </p>
+    <div class="who-box">
+      <strong>WHO TANI KRİTERLERİ (ICD-11)</strong><br>
+      ▸ Oyun üzerindeki kontrol kaybı (başlangıç, sıklık, süre, yoğunluk)<br>
+      ▸ Diğer yaşam aktivitelerine göre oyuna artan öncelik verme<br>
+      ▸ Olumsuz sonuçlara rağmen oyunun sürdürülmesi veya artırılması<br>
+      ▸ Bu örüntünün en az <strong>12 ay</strong> sürmesi (şiddetli vakalarda daha az)
+    </div>
+  </div>
+
+  <!-- BÖLÜM 2: BELİRTİLER -->
+  <div class="glass red-glow section anim anim-d3">
+    <div class="section-title red">⚠ BAĞIMLILIK BELİRTİLERİ — TARAMA PROTOKOLÜ</div>
+    <div class="symptom-grid">
+      <div class="symptom-card">
+        <span class="symptom-icon">⏱</span>
+        <div class="symptom-title">ZAMAN KONTROLÜ KAYBI</div>
+        <div class="symptom-text">Planlanan sürenin çok ötesinde oynama. "Bir tur daha" döngüsü kırılamıyor. Saatlerin nasıl geçtiği fark edilemiyor.</div>
+      </div>
+      <div class="symptom-card">
+        <span class="symptom-icon">😠</span>
+        <div class="symptom-title">YOKSUNLUK BELİRTİLERİ</div>
+        <div class="symptom-text">Oynanamadığında sinirlilik, kaygı veya depresif ruh hali. Sürekli oyunu düşünme. Gerçek dünya aktivitelerine ilgisizlik.</div>
+      </div>
+      <div class="symptom-card">
+        <span class="symptom-icon">🚫</span>
+        <div class="symptom-title">SOSYAL İZOLASYON</div>
+        <div class="symptom-text">Aile ve arkadaşlarla geçirilen zaman dramatik biçimde azaldı. Sosyal aktiviteler reddediliyor, oyun tercih ediliyor.</div>
+      </div>
+      <div class="symptom-card">
+        <span class="symptom-icon">🌙</span>
+        <div class="symptom-title">UYKU DÜZENİ BOZULMASI</div>
+        <div class="symptom-text">Gece geç saatlere kadar oynama, sabah uyanamama. Uyku 5 saatin altına düştü. Kronik yorgunluk ve konsantrasyon güçlüğü.</div>
+      </div>
+      <div class="symptom-card">
+        <span class="symptom-icon">📉</span>
+        <div class="symptom-title">PERFORMANS DÜŞÜŞÜ</div>
+        <div class="symptom-text">Okul veya iş performansında belirgin gerileme. Sorumluluklar erteleniyor. Görevler tamamlanamıyor çünkü oyun öncelikli.</div>
+      </div>
+      <div class="symptom-card">
+        <span class="symptom-icon">🔒</span>
+        <div class="symptom-title">GİZLİ KULLANIM</div>
+        <div class="symptom-text">Aileden veya partnerden oynama süresi gizleniyor. Eleştirildiğinde savunmacı tepkiler. Gerçek oynama saatleri yalan söylenerek örtbas ediliyor.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 3: RİSKLER -->
+  <div class="glass section anim anim-d3">
+    <div class="section-title pink">⬡ PSİKOLOJİK VE SOSYAL RİSKLER</div>
+    <div class="risk-grid">
+      <div class="risk-panel psych">
+        <div class="risk-title psych">PSİKOLOJİK RİSKLER</div>
+        <div class="risk-item"><div class="risk-dot-s p"></div><span>Anksiyete ve depresyon bozuklukları ile güçlü korelasyon</span></div>
+        <div class="risk-item"><div class="risk-dot-s p"></div><span>Dopamin döngüsü bozulması — gerçek yaşam aktiviteleri tatmin vermiyor</span></div>
+        <div class="risk-item"><div class="risk-dot-s p"></div><span>Dikkat eksikliği ve dürtü kontrol güçlüğü gelişimi</span></div>
+        <div class="risk-item"><div class="risk-dot-s p"></div><span>Kimlik krizi — sanal başarılar gerçek dünya yetersizliği algısını artırıyor</span></div>
+        <div class="risk-item"><div class="risk-dot-s p"></div><span>Uyku bozuklukları ve kronik yorgunluk sendromu</span></div>
+      </div>
+      <div class="risk-panel social">
+        <div class="risk-title social">SOSYAL RİSKLER</div>
+        <div class="risk-item"><div class="risk-dot-s o"></div><span>Aile ilişkilerinde ciddi gerilim ve kopukluk</span></div>
+        <div class="risk-item"><div class="risk-dot-s o"></div><span>Romantik ilişkilerde güven bunalımı ve ayrılma riski</span></div>
+        <div class="risk-item"><div class="risk-dot-s o"></div><span>Akademik veya kariyer başarısızlıkları ve fırsatların kaçırılması</span></div>
+        <div class="risk-item"><div class="risk-dot-s o"></div><span>Finansal sorunlar — mikro ödeme döngülerine bağımlılık</span></div>
+        <div class="risk-item"><div class="risk-dot-s o"></div><span>Sosyal beceri kaybı ve gerçek dünya empati azalması</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 4: SAĞLIKLI ALIŞ -->
+  <div class="glass section anim anim-d4">
+    <div class="section-title green">✔ SAĞLIKLI OYUN PROTOKOLÜ</div>
+    <div class="habit-list">
+      <div class="habit-card">
+        <div class="habit-num">01</div>
+        <div class="habit-body">
+          <div class="habit-title">ZAMAN LİMİTİ PROTOKOLÜ</div>
+          <div class="habit-text">Hafta içi maksimum 2 saat, hafta sonu 3 saat hedef olarak belirle. Telefon alarmı ve ebeveyn denetimleri değil — kendi öz-kural sistemi kur. Oyun başlamadan önce bitiş zamanını yaz.</div>
+        </div>
+      </div>
+      <div class="habit-card">
+        <div class="habit-num">02</div>
+        <div class="habit-body">
+          <div class="habit-title">VÜCUT PROTOKOLÜ</div>
+          <div class="habit-text">Her 45-60 dakikada 10 dakika mola. Göz egzersizleri (20-20-20 kuralı: 20 dakikada bir, 20 metre uzağa 20 saniye bak). Oturma postürünü düzenli kontrol et.</div>
+        </div>
+      </div>
+      <div class="habit-card">
+        <div class="habit-num">03</div>
+        <div class="habit-body">
+          <div class="habit-title">UYKU HİJYENİ</div>
+          <div class="habit-text">Yatmadan en az 1 saat önce ekranı kapat. Mavi ışık filtresi kullan. Oyun odası ile yatak odası zihinsel olarak ayrı tutulmalı. 7-9 saatlik uyku minimum hedef.</div>
+        </div>
+      </div>
+      <div class="habit-card">
+        <div class="habit-num">04</div>
+        <div class="habit-body">
+          <div class="habit-title">SOSYAL DENGE</div>
+          <div class="habit-text">Fiziksel dünyada en az haftada bir grup aktivitesi planla. Oyun arkadaşlarınla yüz yüze tanış. Oyunu yalnızca izole bir kaçış olarak kullanmaktan kaçın.</div>
+        </div>
+      </div>
+      <div class="habit-card">
+        <div class="habit-num">05</div>
+        <div class="habit-body">
+          <div class="habit-title">PROFESYONEL DESTEK</div>
+          <div class="habit-text">Belirtiler 2 haftadan uzun sürdüyse, bir psikolog veya psikiyatriste başvur. Türkiye'de ALO 182 (Psikiyatri) hattı ücretsiz danışmanlık sunar. Yardım almak güç işaretidir, zayıflık değil.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER NOTE -->
+  <div class="glass section anim anim-d5" style="padding:20px 28px;border-color:rgba(0,255,255,0.15)">
+    <div style="font-family:var(--mono);font-size:11px;color:rgba(0,255,255,0.40);line-height:2;letter-spacing:0.5px">
+      ▸ Bu içerik bilgilendirme amaçlıdır ve tıbbi tanı yerine geçmez.<br>
+      ▸ Kaynak: WHO ICD-11, American Psychiatric Association DSM-5-TR, TÜBİTAK oyun araştırmaları.<br>
+      ▸ Donanım Terminali — Kullanıcı sağlığı modülü v1.0
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

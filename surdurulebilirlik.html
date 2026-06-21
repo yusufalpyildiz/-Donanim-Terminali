@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sürdürülebilirlik — Donanım Terminali</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan:   #00ffff;
+      --pink:   #ff00ff;
+      --green:  #00ff88;
+      --orange: #ff8800;
+      --yellow: #ffee00;
+      --bg:     #05050a;
+      --panel:  rgba(8, 8, 18, 0.82);
+      --bc:     rgba(0, 255, 255, 0.20);
+      --bg2:    rgba(0, 255, 136, 0.20);
+      --text:   #dde4ff;
+      --muted:  #4a5080;
+      --mono:   'Share Tech Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(0,255,255,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 20px 60px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+      pointer-events: none; z-index: 9999;
+    }
+    .page-wrap { width: 100%; max-width: 900px; }
+
+    /* ── GLASS ── */
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--bc); border-radius: 12px;
+      box-shadow: 0 0 22px rgba(0,255,255,0.06);
+      position: relative; overflow: hidden;
+    }
+    .glass::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent); opacity: 0.4;
+    }
+    .glass.green-glow { border-color: rgba(0,255,136,0.28); box-shadow: 0 0 24px rgba(0,255,136,0.08); }
+    .glass.green-glow::before { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+    .glass.orange-glow { border-color: rgba(255,136,0,0.30); box-shadow: 0 0 24px rgba(255,136,0,0.07); }
+    .glass.orange-glow::before { background: linear-gradient(90deg, transparent, var(--orange), transparent); }
+
+    /* ── HEADER ── */
+    .header { padding: 20px 30px; text-align: center; margin-bottom: 22px; }
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(16px, 2.6vw, 26px); font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 14px var(--cyan), 0 0 32px rgba(0,255,255,0.3);
+      letter-spacing: 4px;
+    }
+    .header-sub { font-family: var(--mono); font-size: 11px; color: rgba(0,255,255,0.38); letter-spacing: 3px; margin-top: 6px; }
+
+    /* ── BACK BTN ── */
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; margin-bottom: 22px;
+      background: transparent; border: 1px solid rgba(0,255,255,0.28); border-radius: 8px;
+      color: rgba(0,255,255,0.65); font-family: 'Orbitron', sans-serif;
+      font-size: 11px; letter-spacing: 2px; text-decoration: none;
+      transition: all 0.25s;
+    }
+    .back-btn:hover { border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 14px rgba(0,255,255,0.18); transform: translateX(-3px); }
+
+    /* ── SECTION ── */
+    .section { padding: 28px 30px; margin-bottom: 18px; }
+    .section-title {
+      font-family: 'Orbitron', sans-serif; font-size: 12px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .section-title::after { content: ''; flex: 1; height: 1px; }
+    .section-title.green  { color: var(--green);  text-shadow: 0 0 8px rgba(0,255,136,0.5); }
+    .section-title.green::after  { background: linear-gradient(90deg, rgba(0,255,136,0.3), transparent); }
+    .section-title.cyan   { color: var(--cyan);   text-shadow: 0 0 8px rgba(0,255,255,0.5); }
+    .section-title.cyan::after   { background: linear-gradient(90deg, rgba(0,255,255,0.3), transparent); }
+    .section-title.orange { color: var(--orange); text-shadow: 0 0 8px rgba(255,136,0,0.5); }
+    .section-title.orange::after { background: linear-gradient(90deg, rgba(255,136,0,0.3), transparent); }
+    .section-title.yellow { color: var(--yellow); text-shadow: 0 0 8px rgba(255,238,0,0.5); }
+    .section-title.yellow::after { background: linear-gradient(90deg, rgba(255,238,0,0.3), transparent); }
+
+    /* ── HERO ── */
+    .hero-block {
+      padding: 24px 30px; margin-bottom: 18px; border-radius: 12px;
+      background: rgba(0,255,136,0.05); border: 1px solid rgba(0,255,136,0.35);
+      box-shadow: 0 0 30px rgba(0,255,136,0.07);
+      position: relative; overflow: hidden;
+      animation: green-pulse 3.5s ease-in-out infinite;
+    }
+    @keyframes green-pulse { 0%,100%{border-color:rgba(0,255,136,0.35);} 50%{border-color:rgba(0,255,136,0.60);} }
+    .hero-block::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--green), transparent);
+    }
+    .hero-block-label { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 3px; color: var(--green); margin-bottom: 8px; }
+    .hero-block h2 { font-family: 'Orbitron', sans-serif; font-size: clamp(15px, 2.5vw, 22px); font-weight: 900; color: #fff; letter-spacing: 2px; margin-bottom: 12px; }
+    .hero-block p  { font-size: 15px; color: rgba(190,230,210,0.85); line-height: 1.75; }
+
+    /* ── BODY TEXT ── */
+    .body-text { font-size: 15px; color: rgba(200,210,240,0.85); line-height: 1.75; margin-bottom: 16px; }
+    .body-text strong { color: var(--cyan); font-weight: 600; }
+    .body-text strong.green { color: var(--green); }
+    .body-text strong.orange { color: var(--orange); }
+
+    /* ── STAT BANNERS ── */
+    .stat-banners { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 18px; }
+    .stat-banner { padding: 16px 14px; text-align: center; border-radius: 8px; border: 1px solid; transition: all 0.25s; }
+    .stat-banner:hover { transform: translateY(-2px); }
+    .stat-banner.green-b  { background: rgba(0,255,136,0.05); border-color: rgba(0,255,136,0.22); }
+    .stat-banner.orange-b { background: rgba(255,136,0,0.05); border-color: rgba(255,136,0,0.22); }
+    .stat-banner.cyan-b   { background: rgba(0,255,255,0.05); border-color: rgba(0,255,255,0.22); }
+    .stat-banner-num { font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 900; line-height: 1; margin-bottom: 6px; }
+    .stat-banner-num.green  { color: var(--green);  text-shadow: 0 0 12px rgba(0,255,136,0.5); }
+    .stat-banner-num.orange { color: var(--orange); text-shadow: 0 0 12px rgba(255,136,0,0.5); }
+    .stat-banner-num.cyan   { color: var(--cyan);   text-shadow: 0 0 12px rgba(0,255,255,0.5); }
+    .stat-banner-label { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: 1.5px; line-height: 1.5; }
+
+    /* ── E-WASTE LIST ── */
+    .ewaste-list { display: flex; flex-direction: column; gap: 10px; }
+    .ewaste-card {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 14px 18px; border-radius: 8px;
+      background: rgba(255,136,0,0.05); border: 1px solid rgba(255,136,0,0.15);
+      transition: all 0.25s;
+    }
+    .ewaste-card:hover { border-color: rgba(255,136,0,0.35); background: rgba(255,136,0,0.08); }
+    .ewaste-icon { font-size: 22px; flex-shrink: 0; padding-top: 2px; }
+    .ewaste-body { flex: 1; }
+    .ewaste-title { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: var(--orange); margin-bottom: 5px; }
+    .ewaste-text  { font-size: 13px; color: rgba(210,195,180,0.82); line-height: 1.55; }
+
+    /* ── SYSTEM WARNING BOX ── */
+    .sys-warning {
+      padding: 16px 20px; border-radius: 8px; margin: 16px 0;
+      background: rgba(255,238,0,0.05); border: 1px solid rgba(255,238,0,0.28);
+      font-family: var(--mono); font-size: 12px; color: rgba(255,238,0,0.80); line-height: 1.9;
+      animation: yellow-border 3s ease-in-out infinite;
+    }
+    @keyframes yellow-border { 0%,100%{border-color:rgba(255,238,0,0.28);} 50%{border-color:rgba(255,238,0,0.55);} }
+    .sys-warning-label { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 3px; color: var(--yellow); margin-bottom: 8px; }
+
+    /* ── TIPS GRID ── */
+    .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tip-card {
+      padding: 16px 18px; border-radius: 8px;
+      background: rgba(0,255,136,0.04); border: 1px solid rgba(0,255,136,0.14);
+      transition: all 0.25s;
+    }
+    .tip-card:hover { border-color: rgba(0,255,136,0.32); background: rgba(0,255,136,0.07); }
+    .tip-icon  { font-size: 20px; margin-bottom: 8px; display: block; }
+    .tip-title { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 1.5px; color: var(--green); margin-bottom: 6px; }
+    .tip-text  { font-size: 12px; color: rgba(180,220,200,0.82); line-height: 1.55; }
+
+    /* ── LIFESPAN TIMELINE ── */
+    .timeline { display: flex; flex-direction: column; gap: 0; }
+    .tl-item { display: flex; gap: 16px; }
+    .tl-left { display: flex; flex-direction: column; align-items: center; width: 40px; flex-shrink: 0; }
+    .tl-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+    .tl-dot.g { background: var(--green);  box-shadow: 0 0 8px var(--green); }
+    .tl-dot.c { background: var(--cyan);   box-shadow: 0 0 8px var(--cyan); }
+    .tl-dot.o { background: var(--orange); box-shadow: 0 0 8px var(--orange); }
+    .tl-line { flex: 1; width: 1px; background: rgba(0,255,255,0.12); margin: 4px 0; }
+    .tl-body { padding-bottom: 20px; flex: 1; }
+    .tl-year { font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px; color: var(--cyan); margin-bottom: 4px; }
+    .tl-desc { font-size: 13px; color: rgba(190,200,235,0.82); line-height: 1.5; }
+    .tl-tag {
+      display: inline-block; padding: 2px 8px; border-radius: 4px; font-family: var(--mono);
+      font-size: 10px; margin-top: 5px; letter-spacing: 1px;
+    }
+    .tl-tag.good { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.25); color: var(--green); }
+    .tl-tag.warn { background: rgba(255,136,0,0.1); border: 1px solid rgba(255,136,0,0.25); color: var(--orange); }
+    .tl-tag.bad  { background: rgba(255,51,51,0.1); border: 1px solid rgba(255,51,51,0.25); color: #ff6666; }
+
+    /* ── ANIM ── */
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(14px);} to{opacity:1;transform:translateY(0);} }
+    .anim    { animation: fadeInUp 0.55s ease forwards; }
+    .anim-d1 { animation-delay: 0.05s; opacity: 0; }
+    .anim-d2 { animation-delay: 0.15s; opacity: 0; }
+    .anim-d3 { animation-delay: 0.25s; opacity: 0; }
+    .anim-d4 { animation-delay: 0.35s; opacity: 0; }
+    .anim-d5 { animation-delay: 0.45s; opacity: 0; }
+
+    @media (max-width: 640px) {
+      .tips-grid    { grid-template-columns: 1fr; }
+      .stat-banners { grid-template-columns: 1fr 1fr; }
+      .section { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header class="glass header anim">
+    <h1>⚡ DONANIM TERMİNALİ ⚡</h1>
+    <div class="header-sub">MODÜL 03 · DİJİTAL SÜRDÜRÜLEBİLİRLİK ANALİZİ</div>
+  </header>
+
+  <a class="back-btn anim anim-d1" href="index.html">← GERİ DÖN</a>
+
+  <!-- HERO -->
+  <div class="hero-block anim anim-d1">
+    <div class="hero-block-label">♻ SİSTEM PROTOKOLÜ — ÇEVRESEL ETKİ DEĞERLENDİRMESİ</div>
+    <h2>DİJİTAL SÜRDÜRÜLEBİLİRLİK</h2>
+    <p>Her güçlü GPU bir enerji tüketicisidir. Her yıl atılan donanım, zehirli e-atık haline gelir. Bu modül, <strong style="color:#00ff88">bilinçli teknoloji kullanımı</strong> ve <strong style="color:#00ff88">uzun ömürlü sistem kurma</strong> rehberi sunar — hem gezegen, hem cüzdan için.</p>
+  </div>
+
+  <!-- BÖLÜM 1: NEDİR -->
+  <div class="glass section anim anim-d2">
+    <div class="section-title cyan">⬡ SÜRDÜRÜLEBİLİRLİK NEDİR?</div>
+    <p class="body-text">
+      Dijital sürdürülebilirlik, teknoloji kullanımının <strong>çevresel, ekonomik ve sosyal etkilerini minimize etme</strong> pratiğidir. Oyun dünyasında bu; daha az sık donanım değişimi, enerji verimli kullanım ve bilinçli tüketim kararlarını kapsar.
+    </p>
+    <p class="body-text">
+      Yüksek performanslı bir gaming bilgisayarı yıllık ortalama <strong class="orange">400-600 kWh</strong> enerji tüketir — bu, bir buzdolabının yıllık tüketiminin 3 katıdır. Her yıl sadece yükseltim yapmak, bu karbon ayak izini <strong class="orange">%40 artırır.</strong>
+    </p>
+
+    <div class="stat-banners">
+      <div class="stat-banner orange-b">
+        <div class="stat-banner-num orange">53.6M</div>
+        <div class="stat-banner-label">TON E-ATIK<br>2023'TE KÜRESEL</div>
+      </div>
+      <div class="stat-banner green-b">
+        <div class="stat-banner-num green">%17</div>
+        <div class="stat-banner-label">SADECE BU KADARININ<br>RESMİ GERİ DÖNÜŞÜMÜ</div>
+      </div>
+      <div class="stat-banner cyan-b">
+        <div class="stat-banner-num cyan">5 YIL</div>
+        <div class="stat-banner-label">OPTİMAL DONANIM<br>KULLANIM SÜRESİ</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 2: E-ATIK -->
+  <div class="glass orange-glow section anim anim-d3">
+    <div class="section-title orange">⚠ DONANIM TÜKETİMİ VE E-ATIK</div>
+
+    <div class="sys-warning">
+      <div class="sys-warning-label">SYSTEM WARNING — ÇEVRESEL ZARAR TESPİTİ</div>
+      ▸ Bir GPU'nun üretimi yaklaşık 150 kg CO₂ salınımına neden olur.<br>
+      ▸ Elektrikli ekipmanların %80'i hâlâ çöp depolarına gidiyor.<br>
+      ▸ Oyun bilgisayarları global e-atığın en hızlı büyüyen segmentlerinden biri.<br>
+      ▸ "Overkill" sistem satın almak: hem para israfı, hem ekstra karbon ayak izi.
+    </div>
+
+    <div class="ewaste-list">
+      <div class="ewaste-card">
+        <div class="ewaste-icon">🖥</div>
+        <div class="ewaste-body">
+          <div class="ewaste-title">GPU YENİLEME DÖNGÜSÜ</div>
+          <div class="ewaste-text">Her nesil GPU çıkışında eskiyi atmak, yıllık binlerce ton elektronik atık üretiyor. RTX serisi her 2 yılda bir yeni nesil sunuyor — ancak önceki neslin performansı çoğu oyun için hâlâ yeterli.</div>
+        </div>
+      </div>
+      <div class="ewaste-card">
+        <div class="ewaste-icon">⚡</div>
+        <div class="ewaste-body">
+          <div class="ewaste-title">AŞIRI GÜÇ TÜKETİMİ</div>
+          <div class="ewaste-text">RTX 4090 TDP'si 450W. Günde 6 saat kullanım = yılda ~1000 kWh. Bu, Türkiye'de ~1500 TL enerji maliyeti ve yaklaşık 400 kg CO₂ salınımıdır. Verimli bir alternatif %30 daha az enerji kullanır.</div>
+        </div>
+      </div>
+      <div class="ewaste-card">
+        <div class="ewaste-icon">🧪</div>
+        <div class="ewaste-body">
+          <div class="ewaste-title">ZEHİRLİ MADDELER</div>
+          <div class="ewaste-text">Devre kartları kurşun, cıva, kadmiyum ve bromlu alev geciktiriciler içerir. Uygunsuz bertaraf toprağa ve yer altı sularına sızıyor. Çocuklarda nörolojik hasara yol açan maddeler.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 3: BİLİNÇLİ KULLANIM -->
+  <div class="glass section anim anim-d3">
+    <div class="section-title green">✔ BİLİNÇLİ TEKNOLOJİ KULLANIMI</div>
+    <p class="body-text">
+      Bilinçli tüketim, sahip olduğun teknolojiyi <strong>maksimum süreyle kullanmak</strong> ve yalnızca gerçek ihtiyaç doğduğunda yükseltmek demektir. "En yeni çıktı" ile "ihtiyacım var" arasındaki farkı bilmek kritik önem taşır.
+    </p>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <span class="tip-icon">🔍</span>
+        <div class="tip-title">GERÇEK İHTİYAÇ ANALİZİ</div>
+        <div class="tip-text">Oynanan oyunlar hangi GPU'yu gerçekten zorlıyor? Steam FPS metriklerini kontrol et. %80+ GPU kullanımı yoksa yükseltim anlamsız.</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">♻</span>
+        <div class="tip-title">İKİNCİ EL TERCİHİ</div>
+        <div class="tip-text">İkinci el GPU ve CPU satın almak hem bütçe dostu hem çevre dostu. Önceki nesil kartlar yeni nesil fiyatının yarısına benzer performans sunar.</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">⚡</span>
+        <div class="tip-title">ENERJİ VERİMLİLİĞİ</div>
+        <div class="tip-text">FPS limitleyici kullan (VSync, RTSS). Güç döngüsü açık bırakma. Ekran parlaklığını %80'de tut. OLED ve IPS paneller daha az enerji tüketir.</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">🛠</span>
+        <div class="tip-title">BAKIM VE ONARIM</div>
+        <div class="tip-text">Yılda bir kez termal pasta yenile. Fanları temizle. Bir parça arızalandığında tüm sistemi değil yalnızca o parçayı değiştir — modüler düşün.</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">🌱</span>
+        <div class="tip-title">GERİ DÖNÜŞÜM</div>
+        <div class="tip-text">Eski donanımı çöpe atmak yerine yetkili e-atık noktalarına götür. Türkiye'de AEEE Yönetmeliği kapsamında ücretsiz toplama noktaları mevcut.</div>
+      </div>
+      <div class="tip-card">
+        <span class="tip-icon">💡</span>
+        <div class="tip-title">YAZILIM TARAFINDA</div>
+        <div class="tip-text">Kullanılmayan arka plan uygulamaları kapat. Oyun grafik ayarlarını gerçek ihtiyaç düzeyinde tut. Ultra yerine High genellikle %10 fark, %30 enerji tasarrufu sağlar.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BÖLÜM 4: UZUN ÖMÜRLÜ SİSTEM -->
+  <div class="glass green-glow section anim anim-d4">
+    <div class="section-title yellow">⬡ UZUN ÖMÜRLERi SİSTEM KURMA — ZAMAN ÇİZELGESİ</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot g"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-year">YIL 0 — KURULUM</div>
+          <div class="tl-desc">İhtiyaç analizine dayalı dengeli sistem al. Overkill değil, doğru sistem. Güçlü kasa, kaliteli güç kaynağı (80+ Gold) ve iyi soğutma seç — bunlar 10 yıl dayanır.</div>
+          <span class="tl-tag good">OPTİMAL AŞAMA</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot g"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-year">YIL 1-2 — BAKIM</div>
+          <div class="tl-desc">Termal pasta yenileme, toz temizliği. Sürücü güncellemeleri. Performans takibi — hâlâ 1080p/60fps hedefi tutuyorsa sistem yeterli.</div>
+          <span class="tl-tag good">SİSTEM SAĞLIKLI</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot c"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-year">YIL 3 — İLK DEĞERLENDİRME</div>
+          <div class="tl-desc">Yeni çıkan oyunlar ciddi performans düşüşü yaratıyor mu? Eğer hayırsa, bekle. GPU henüz değiştirilmemeli — RAM yükseltimi yeterli olabilir.</div>
+          <span class="tl-tag warn">DEĞERLENDİR</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot c"></div><div class="tl-line"></div></div>
+        <div class="tl-body">
+          <div class="tl-year">YIL 4 — PARÇALI YÜKSELTIM</div>
+          <div class="tl-desc">Yalnızca darboğaz yaratan bileşeni değiştir. Çoğu durumda GPU yükseltimi yeterli. CPU ve anakart yalnızca ciddi darboğazda değiştirilmeli.</div>
+          <span class="tl-tag warn">SELEKTİF YÜKSELTIM</span>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot o"></div></div>
+        <div class="tl-body">
+          <div class="tl-year">YIL 5+ — TAM YENİLEME</div>
+          <div class="tl-desc">Eski sistemi parça parça sat veya bağış yap. Tüm parçaları birer birer yetkili geri dönüşüm noktasına ilet. Yeni döngü başlıyor — ancak bu sefer daha uzun ömürlü.</div>
+          <span class="tl-tag bad">YENİ DÖNGÜ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="glass section anim anim-d5" style="padding:20px 28px;border-color:rgba(0,255,255,0.12)">
+    <div style="font-family:var(--mono);font-size:11px;color:rgba(0,255,255,0.38);line-height:2;letter-spacing:0.5px">
+      ▸ E-atık verileri: Global E-Waste Monitor 2023 (UNITAR/ITU)<br>
+      ▸ Enerji verileri: Semiconductor Industry Association, GPU TDP hesaplamaları<br>
+      ▸ Türkiye e-atık bilgisi: Çevre, Şehircilik ve İklim Değişikliği Bakanlığı AEEE Yönetmeliği<br>
+      ▸ Donanım Terminali — Sürdürülebilirlik modülü v1.0
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

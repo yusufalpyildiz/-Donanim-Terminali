@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Siberpunk Donanım Terminali v2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --cyan:   #00ffff;
+      --pink:   #ff00ff;
+      --green:  #00ff88;
+      --orange: #ff8800;
+      --bg:     #05050a;
+      --panel:  rgba(8, 8, 18, 0.82);
+      --bc:     rgba(0, 255, 255, 0.20);
+      --bp:     rgba(255, 0, 255, 0.28);
+      --text:   #dde4ff;
+      --muted:  #4a5080;
+      --mono:   'Share Tech Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(rgba(0,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,255,0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 20px 60px;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px);
+      pointer-events: none; z-index: 9999;
+    }
+    .page-wrap { width: 100%; max-width: 1340px; }
+
+    /* ── GLASS ── */
+    .glass {
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--bc);
+      border-radius: 12px;
+      box-shadow: 0 0 22px rgba(0,255,255,0.06);
+      position: relative; overflow: hidden;
+    }
+    .glass::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0.4;
+    }
+    .glass.pink-glow { border-color: var(--bp); box-shadow: 0 0 24px rgba(255,0,255,0.08), inset 0 0 30px rgba(255,0,255,0.03); }
+    .glass.pink-glow::before { background: linear-gradient(90deg, transparent, var(--pink), transparent); }
+
+    /* ── HEADER ── */
+    .header { padding: 20px 30px; text-align: center; margin-bottom: 22px; }
+    .header h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(17px, 2.8vw, 30px); font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 14px var(--cyan), 0 0 32px rgba(0,255,255,0.3);
+      letter-spacing: 4px;
+    }
+    .header-sub { font-family: var(--mono); font-size: 11px; color: rgba(0,255,255,0.38); letter-spacing: 3px; margin-top: 6px; }
+
+    /* ── LAYOUT ── */
+    .main-grid { display: grid; grid-template-columns: 330px 1fr; gap: 20px; align-items: start; }
+    .left-col  { display: flex; flex-direction: column; gap: 16px; }
+    .right-col { display: flex; flex-direction: column; gap: 18px; }
+
+    /* ── PANEL TITLE ── */
+    .panel-title {
+      font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 3px;
+      color: var(--cyan); text-transform: uppercase; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .panel-title::after { content:''; flex:1; height:1px; background: linear-gradient(90deg, rgba(0,255,255,0.25), transparent); }
+
+    /* ── INPUT PANEL ── */
+    .input-panel { padding: 24px; }
+    .input-label { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 2px; color: rgba(0,255,255,0.45); text-transform: uppercase; margin-bottom: 8px; }
+    .steam-input {
+      width: 100%; padding: 13px 16px;
+      background: rgba(0,8,18,0.75); border: 1px solid rgba(0,255,255,0.32); border-radius: 8px;
+      color: var(--cyan); font-family: var(--mono); font-size: 14px; letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+    .steam-input::placeholder { color: rgba(0,255,255,0.20); }
+    .steam-input:focus { outline: none; border-color: var(--pink); box-shadow: 0 0 18px rgba(255,0,255,0.28); background: rgba(10,0,18,0.85); }
+    .hint-text { font-size: 11px; color: var(--muted); margin-top: 9px; font-family: var(--mono); line-height: 1.6; }
+    .hint-text a { color: rgba(0,255,255,0.4); text-decoration: none; }
+    .hint-text a:hover { color: var(--cyan); }
+
+    .scan-btn {
+      width: 100%; margin-top: 18px; padding: 17px;
+      background: transparent; border: 2px solid var(--pink); border-radius: 8px;
+      color: var(--pink); font-family: 'Orbitron', sans-serif;
+      font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      cursor: pointer; transition: all 0.3s;
+      box-shadow: 0 0 18px rgba(255,0,255,0.22), inset 0 0 12px rgba(255,0,255,0.06);
+      position: relative; overflow: hidden;
+    }
+    .scan-btn::before {
+      content: ''; position: absolute; top:0; left:-100%; width:100%; height:100%;
+      background: linear-gradient(90deg,transparent,rgba(255,0,255,0.14),transparent);
+      transition: left 0.5s;
+    }
+    .scan-btn:hover::before { left:100%; }
+    .scan-btn:hover { background: var(--pink); color: #05050a; box-shadow: 0 0 36px var(--pink), inset 0 0 20px rgba(255,0,255,0.3); }
+    .scan-btn:active { transform: scale(0.97); }
+    .scan-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ── STATUS LOG ── */
+    .status-panel {
+      padding: 14px 16px; border-radius: 10px; display: none;
+      font-family: var(--mono); font-size: 11px; color: rgba(0,255,255,0.55); line-height: 1.9;
+    }
+    .status-panel.visible { display: block; }
+    .status-line { display: flex; gap: 8px; align-items: flex-start; }
+    .status-line.ok  { color: var(--green); }
+    .status-line.err { color: #ff5555; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { padding: 65px 30px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .empty-icon {
+      width: 72px; height: 72px; border-radius: 50%;
+      border: 2px solid rgba(0,255,255,0.18);
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      animation: pulse-ring 3s ease-in-out infinite;
+    }
+    @keyframes pulse-ring {
+      0%,100% { box-shadow: 0 0 18px rgba(0,255,255,0.06); }
+      50%      { box-shadow: 0 0 36px rgba(0,255,255,0.18); }
+    }
+    .empty-title { font-family: 'Orbitron', sans-serif; font-size: 12px; color: var(--muted); letter-spacing: 2px; }
+    .empty-sub   { font-size: 13px; color: rgba(74,80,128,0.65); max-width: 300px; line-height: 1.65; }
+
+    /* ── LOADER ── */
+    .loader-wrap { padding: 65px 30px; display: none; flex-direction: column; align-items: center; gap: 18px; }
+    .loader-wrap.visible { display: flex; }
+    .loader { width: 54px; height: 54px; border-radius: 50%; border: 3px solid rgba(0,255,255,0.08); border-top: 3px solid var(--cyan); border-right: 3px solid var(--pink); animation: spin 0.85s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loader-text { font-family: 'Orbitron', sans-serif; font-size: 11px; color: var(--pink); letter-spacing: 3px; animation: blink 1.4s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1;text-shadow:0 0 10px var(--pink);} 50%{opacity:0.25;} }
+    .loader-steps { font-family: var(--mono); font-size: 11px; color: rgba(0,255,255,0.38); line-height: 2.1; text-align: center; }
+
+    /* ── SECTION SUB ── */
+    .section-sub {
+      font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 3px;
+      color: rgba(0,255,255,0.38); text-transform: uppercase; margin-bottom: 11px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .section-sub::after { content:''; flex:1; height:1px; background: rgba(0,255,255,0.10); }
+
+    /* ── PROFILE CARD ── */
+    .profile-card { padding: 26px; }
+    .profile-top { display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; margin-bottom: 20px; }
+    .avatar-ring {
+      width: 68px; height: 68px; border-radius: 50%;
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 20px rgba(0,255,255,0.28), inset 0 0 14px rgba(0,255,255,0.05);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+      background: radial-gradient(circle at 30% 30%, rgba(0,255,255,0.1), transparent);
+      position: relative;
+    }
+    .avatar-ring::after {
+      content:''; position: absolute; inset: -5px; border-radius: 50%;
+      border: 1px solid rgba(0,255,255,0.12);
+      animation: avatar-pulse 2.8s ease-in-out infinite;
+    }
+    @keyframes avatar-pulse { 0%,100%{transform:scale(1);opacity:0.35;} 50%{transform:scale(1.09);opacity:0.75;} }
+    .profile-info { min-width: 0; }
+    .profile-name { font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 700; color: #fff; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-id   { font-family: var(--mono); font-size: 11px; color: rgba(0,255,255,0.32); margin-top: 4px; }
+    .type-badge {
+      padding: 6px 12px; border-radius: 20px; flex-shrink: 0;
+      font-family: 'Orbitron', sans-serif; font-size: 9px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; border: 1px solid; white-space: nowrap;
+    }
+    .type-badge.fps   { color:var(--cyan);  border-color:var(--cyan);  background:rgba(0,255,255,0.08);  box-shadow:0 0 12px rgba(0,255,255,0.2); }
+    .type-badge.aaa   { color:var(--pink);  border-color:var(--pink);  background:rgba(255,0,255,0.08);  box-shadow:0 0 12px rgba(255,0,255,0.2); }
+    .type-badge.indie { color:var(--green); border-color:var(--green); background:rgba(0,255,136,0.08); box-shadow:0 0 12px rgba(0,255,136,0.2); }
+
+    /* ── STAT ROW ── */
+    .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+    .stat-block {
+      padding: 13px 10px; text-align: center; border-radius: 8px;
+      background: rgba(0,255,255,0.03); border: 1px solid rgba(0,255,255,0.10);
+      transition: all 0.25s;
+    }
+    .stat-block:hover { border-color: rgba(0,255,255,0.28); background: rgba(0,255,255,0.06); }
+    .stat-num { font-family: 'Orbitron', sans-serif; font-size: 24px; font-weight: 900; color: var(--cyan); text-shadow: 0 0 12px rgba(0,255,255,0.45); line-height: 1; }
+    .stat-num.pink  { color: var(--pink);  text-shadow: 0 0 12px rgba(255,0,255,0.45); }
+    .stat-num.green { color: var(--green); text-shadow: 0 0 12px rgba(0,255,136,0.45); }
+    .stat-label { font-size: 9px; letter-spacing: 2px; color: var(--muted); margin-top: 5px; text-transform: uppercase; font-family: var(--mono); }
+
+    /* ── TOP GAMES ── */
+    .top-game {
+      display: flex; align-items: center; gap: 12px;
+      padding: 9px 12px; border-radius: 7px; margin-bottom: 7px;
+      background: rgba(0,0,10,0.5); border: 1px solid rgba(0,255,255,0.08);
+      transition: all 0.22s; cursor: default;
+    }
+    .top-game:hover { border-color: rgba(0,255,255,0.22); background: rgba(0,255,255,0.04); }
+    .game-rank { font-family: 'Orbitron', sans-serif; font-size: 10px; color: var(--muted); width: 16px; flex-shrink: 0; }
+    .game-bar-wrap { flex: 1; min-width: 0; }
+    .game-name { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 4px; }
+    .game-bar-bg   { height: 3px; background: rgba(0,255,255,0.07); border-radius: 2px; }
+    .game-bar-fill { height: 100%; border-radius: 2px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+    .game-hours { font-family: var(--mono); font-size: 12px; color: var(--pink); flex-shrink: 0; text-shadow: 0 0 6px rgba(255,0,255,0.38); }
+
+    /* ── GENRE BARS ── */
+    .genre-grid { display: flex; flex-direction: column; gap: 9px; margin-top: 4px; }
+    .genre-row { display: flex; align-items: center; gap: 10px; }
+    .genre-label { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 48px; flex-shrink: 0; }
+    .genre-track { flex: 1; height: 7px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; }
+    .genre-fill { height: 100%; border-radius: 4px; transition: width 1.2s cubic-bezier(.4,0,.2,1); }
+    .genre-fill.fps   { background: linear-gradient(90deg, rgba(0,255,255,0.38), var(--cyan)); }
+    .genre-fill.aaa   { background: linear-gradient(90deg, rgba(255,0,255,0.38), var(--pink)); }
+    .genre-fill.indie { background: linear-gradient(90deg, rgba(0,255,136,0.38), var(--green)); }
+    .genre-fill.other { background: linear-gradient(90deg, rgba(255,136,0,0.38), var(--orange)); }
+    .genre-pct { font-family: 'Orbitron', sans-serif; font-size: 10px; width: 34px; text-align: right; flex-shrink: 0; }
+    .genre-pct.fps   { color: var(--cyan); }
+    .genre-pct.aaa   { color: var(--pink); }
+    .genre-pct.indie { color: var(--green); }
+    .genre-pct.other { color: var(--orange); }
+
+    /* ── INTENSITY ── */
+    .intensity-row {
+      display: flex; align-items: center; gap: 14px; margin-top: 14px;
+      padding: 13px 15px; border-radius: 8px;
+      background: rgba(255,0,255,0.04); border: 1px solid rgba(255,0,255,0.14);
+    }
+    .i-donut { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+    .i-donut svg { transform: rotate(-90deg); }
+    .i-donut-text {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif; font-size: 13px; font-weight: 900;
+      color: var(--pink); text-shadow: 0 0 8px var(--pink);
+    }
+    .i-info { flex: 1; }
+    .i-title { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px; color: var(--pink); margin-bottom: 5px; }
+    .i-desc  { font-size: 12px; color: rgba(180,190,230,0.70); line-height: 1.5; }
+
+    /* ── RESULT PANEL ── */
+    .result-panel { padding: 26px; }
+
+    /* ── TIER TABS ── */
+    .tier-tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tier-tab {
+      flex: 1; padding: 10px 6px; text-align: center;
+      font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 1.5px;
+      border-radius: 7px; border: 1px solid rgba(0,255,255,0.15);
+      background: transparent; color: rgba(0,255,255,0.38); cursor: pointer; transition: all 0.25s;
+    }
+    .tier-tab:hover  { border-color: rgba(255,0,255,0.38); color: rgba(255,0,255,0.65); }
+    .tier-tab.active { border-color: var(--pink); color: var(--pink); background: rgba(255,0,255,0.08); box-shadow: 0 0 14px rgba(255,0,255,0.18); }
+    .tier-tag { display: block; font-size: 8px; margin-top: 2px; letter-spacing: 1px; opacity: 0.55; }
+    .tier-panel { display: none; }
+    .tier-panel.active { display: block; }
+    .rec-badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px;
+      border-radius: 20px; margin-bottom: 14px;
+      font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px;
+      background: rgba(255,0,255,0.10); border: 1px solid var(--pink);
+      color: var(--pink); box-shadow: 0 0 12px rgba(255,0,255,0.18);
+    }
+
+    /* ── HW GRID ── */
+    .hw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+    .hw-card { padding: 11px 13px; border-radius: 8px; background: rgba(0,0,10,0.5); border: 1px solid rgba(0,255,255,0.09); transition: border-color 0.22s; }
+    .hw-card:hover { border-color: rgba(0,255,255,0.22); }
+    .hw-card-label { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--cyan); margin-bottom: 5px; }
+    .hw-card-val   { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.4; }
+    .hw-card.full  { grid-column: 1 / -1; }
+    .storage-note  { margin-top: 6px; font-size: 12px; color: #7c85c4; padding: 6px 10px; border-left: 3px solid rgba(0,255,255,0.28); background: rgba(0,255,255,0.04); border-radius: 3px; }
+
+    /* ── FPS ROW ── */
+    .fps-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-bottom: 14px; }
+    .fps-block { text-align: center; padding: 10px 5px; border-radius: 7px; border: 1px solid rgba(255,0,255,0.13); background: rgba(255,0,255,0.04); }
+    .fps-num { font-family: 'Orbitron', sans-serif; font-size: 18px; font-weight: 900; color: var(--pink); text-shadow: 0 0 10px rgba(255,0,255,0.45); }
+    .fps-lbl { font-family: var(--mono); font-size: 8px; color: var(--muted); margin-top: 3px; letter-spacing: 1px; }
+
+    /* ── WHY BLOCK ── */
+    .why-block { padding: 13px 15px; border-radius: 8px; margin-bottom: 13px; background: rgba(0,255,255,0.04); border: 1px solid rgba(0,255,255,0.13); }
+    .why-title { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px; color: var(--cyan); margin-bottom: 9px; }
+    .why-item  { display: flex; gap: 8px; margin-bottom: 6px; font-size: 13px; color: rgba(180,190,230,0.82); line-height: 1.4; }
+    .why-arrow { color: var(--cyan); flex-shrink: 0; font-size: 10px; margin-top: 3px; }
+
+    /* ── TWO-COL ── */
+    .two-col   { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .info-block { padding: 13px 15px; border-radius: 8px; background: rgba(0,0,10,0.5); border: 1px solid rgba(0,255,255,0.09); }
+    .info-title { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px; margin-bottom: 10px; }
+    .info-title.pink  { color: var(--pink); }
+    .info-title.green { color: var(--green); }
+    .risk-row  { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .risk-dot  { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .risk-dot.low  { background: var(--green);  box-shadow: 0 0 6px var(--green); }
+    .risk-dot.mid  { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+    .risk-dot.high { background: #ff4444;        box-shadow: 0 0 6px #ff4444; }
+    .risk-text { font-size: 12px; color: rgba(180,190,230,0.78); }
+    .upgrade-item  { margin-bottom: 8px; }
+    .upgrade-when  { font-family: var(--mono); font-size: 10px; color: var(--green); margin-bottom: 2px; }
+    .upgrade-what  { font-size: 12px; color: rgba(180,190,230,0.78); }
+
+    /* ── SCORE FOOTER ── */
+    .score-footer {
+      display: flex; align-items: center; gap: 14px; margin-top: 13px;
+      padding: 14px 16px; border-radius: 8px;
+      background: rgba(255,0,255,0.04); border: 1px solid rgba(255,0,255,0.15);
+    }
+    .sus-ring { position: relative; width: 62px; height: 62px; flex-shrink: 0; }
+    .sus-ring svg { transform: rotate(-90deg); }
+    .sus-ring-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Orbitron', sans-serif; font-size: 15px; font-weight: 900; color: var(--pink); text-shadow: 0 0 8px var(--pink); }
+    .sus-info { flex: 1; }
+    .sus-title { font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 2px; color: var(--pink); margin-bottom: 5px; }
+    .sus-desc  { font-size: 12px; color: rgba(180,190,230,0.72); line-height: 1.5; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+    .anim    { animation: fadeInUp 0.5s ease forwards; }
+    .anim-d1 { animation-delay:0.04s; opacity:0; }
+    .anim-d2 { animation-delay:0.14s; opacity:0; }
+    .anim-d3 { animation-delay:0.24s; opacity:0; }
+    .anim-d4 { animation-delay:0.34s; opacity:0; }
+
+    /* ── TIER SCROLL BAR (6 tiers) ── */
+    .tier-tabs-scroll {
+      display: flex; gap: 7px; margin-bottom: 18px;
+      overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: thin; scrollbar-color: rgba(0,255,255,0.2) transparent;
+    }
+    .tier-tabs-scroll::-webkit-scrollbar { height: 3px; }
+    .tier-tabs-scroll::-webkit-scrollbar-thumb { background: rgba(0,255,255,0.2); border-radius: 2px; }
+    .tier-tab {
+      flex-shrink: 0; min-width: 80px; padding: 9px 10px; text-align: center;
+      font-family: 'Orbitron', sans-serif; font-size: 9px; letter-spacing: 1.5px;
+      border-radius: 7px; border: 1px solid rgba(0,255,255,0.15);
+      background: transparent; color: rgba(0,255,255,0.35); cursor: pointer; transition: all 0.25s;
+      white-space: nowrap;
+    }
+    .tier-tab:hover { border-color: rgba(0,255,255,0.4); color: rgba(0,255,255,0.7); }
+    .tier-tab.active { background: rgba(0,255,255,0.07); }
+    .tier-tag { display: block; font-size: 7px; margin-top: 2px; letter-spacing: 1px; opacity: 0.5; }
+
+    /* ── BRAND TABS (AMD / NVIDIA) ── */
+    .brand-tabs {
+      display: flex; gap: 8px; margin-bottom: 14px;
+    }
+    .brand-tab {
+      flex: 1; padding: 9px 12px; text-align: center;
+      font-family: 'Orbitron', sans-serif; font-size: 10px; letter-spacing: 2px;
+      border-radius: 7px; border: 1px solid rgba(255,255,255,0.08);
+      background: transparent; color: rgba(200,200,200,0.35);
+      cursor: pointer; transition: all 0.25s;
+    }
+    .brand-tab.nvidia.active {
+      border-color: #76b900; color: #76b900;
+      background: rgba(118,185,0,0.08); box-shadow: 0 0 14px rgba(118,185,0,0.2);
+    }
+    .brand-tab.amd.active {
+      border-color: #ed1c24; color: #ed1c24;
+      background: rgba(237,28,36,0.08); box-shadow: 0 0 14px rgba(237,28,36,0.2);
+    }
+    .brand-tab:hover { border-color: rgba(255,255,255,0.25); color: rgba(255,255,255,0.6); }
+
+    /* ── BRAND-SPECIFIC HW CARDS ── */
+    .nvidia-card { border-color: rgba(118,185,0,0.25) !important; background: rgba(118,185,0,0.04) !important; }
+    .amd-card    { border-color: rgba(237,28,36,0.25) !important; background: rgba(237,28,36,0.04) !important; }
+
+    /* ── NAV PANELS ── */
+    .nav-panels { display: flex; flex-direction: column; gap: 12px; }
+    .nav-panel {
+      padding: 18px 20px; border-radius: 10px; cursor: pointer;
+      background: var(--panel); border: 1px solid var(--bc);
+      position: relative; overflow: hidden;
+      transition: all 0.3s ease;
+      text-decoration: none; display: block;
+    }
+    .nav-panel::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      opacity: 0.4; transition: opacity 0.3s;
+    }
+    .nav-panel::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.02));
+      pointer-events: none;
+    }
+    .nav-panel.cyan-nav { border-color: rgba(0,255,255,0.28); box-shadow: 0 0 18px rgba(0,255,255,0.06); animation: nav-pulse-cyan 3s ease-in-out infinite; }
+    .nav-panel.cyan-nav::before { background: linear-gradient(90deg,transparent,var(--cyan),transparent); }
+    .nav-panel.cyan-nav:hover { border-color: var(--cyan); box-shadow: 0 0 30px rgba(0,255,255,0.2), inset 0 0 20px rgba(0,255,255,0.05); transform: translateY(-2px); }
+    .nav-panel.pink-nav { border-color: rgba(255,0,255,0.28); box-shadow: 0 0 18px rgba(255,0,255,0.06); animation: nav-pulse-pink 3s ease-in-out infinite 1.5s; }
+    .nav-panel.pink-nav::before { background: linear-gradient(90deg,transparent,var(--pink),transparent); }
+    .nav-panel.pink-nav:hover { border-color: var(--pink); box-shadow: 0 0 30px rgba(255,0,255,0.2), inset 0 0 20px rgba(255,0,255,0.05); transform: translateY(-2px); }
+    @keyframes nav-pulse-cyan { 0%,100%{box-shadow:0 0 14px rgba(0,255,255,0.06);} 50%{box-shadow:0 0 26px rgba(0,255,255,0.14);} }
+    @keyframes nav-pulse-pink { 0%,100%{box-shadow:0 0 14px rgba(255,0,255,0.06);} 50%{box-shadow:0 0 26px rgba(255,0,255,0.14);} }
+    .nav-panel-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+    .nav-panel-title {
+      font-family: 'Orbitron', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; margin-bottom: 5px;
+    }
+    .nav-panel.cyan-nav .nav-panel-title { color: var(--cyan); text-shadow: 0 0 8px rgba(0,255,255,0.5); }
+    .nav-panel.pink-nav .nav-panel-title { color: var(--pink); text-shadow: 0 0 8px rgba(255,0,255,0.5); }
+    .nav-panel-desc { font-family: var(--mono); font-size: 10px; color: var(--muted); line-height: 1.5; letter-spacing: 0.5px; }
+    .nav-panel-arrow { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); font-size: 18px; opacity: 0.3; transition: all 0.3s; }
+    .nav-panel.cyan-nav .nav-panel-arrow { color: var(--cyan); }
+    .nav-panel.pink-nav .nav-panel-arrow { color: var(--pink); }
+    .nav-panel:hover .nav-panel-arrow { opacity: 1; right: 14px; }
+
+    /* ── DYNAMIC ALERTS ── */
+    .dynamic-alert {
+      padding: 12px 16px; border-radius: 8px; margin-top: 0;
+      display: flex; align-items: flex-start; gap: 10px;
+      font-family: var(--mono); font-size: 11px; line-height: 1.6;
+      cursor: pointer; transition: all 0.25s; text-decoration: none;
+      animation: alert-appear 0.4s ease forwards;
+    }
+    @keyframes alert-appear { from{opacity:0;transform:translateX(-8px);} to{opacity:1;transform:translateX(0);} }
+    .dynamic-alert.red-alert {
+      background: rgba(255,40,40,0.07); border: 1px solid rgba(255,60,60,0.4);
+      box-shadow: 0 0 14px rgba(255,40,40,0.08);
+      color: #ff8888;
+      animation: alert-appear 0.4s ease forwards, red-pulse 2.5s ease-in-out 0.5s infinite;
+    }
+    @keyframes red-pulse { 0%,100%{border-color:rgba(255,60,60,0.4);} 50%{border-color:rgba(255,60,60,0.7);} }
+    .dynamic-alert.orange-alert {
+      background: rgba(255,136,0,0.07); border: 1px solid rgba(255,136,0,0.35);
+      color: #ffaa55;
+      animation: alert-appear 0.4s ease forwards, orange-pulse 2.5s ease-in-out 0.5s infinite;
+    }
+    @keyframes orange-pulse { 0%,100%{border-color:rgba(255,136,0,0.35);} 50%{border-color:rgba(255,136,0,0.65);} }
+    .alert-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+    .alert-text strong { display: block; font-size: 10px; letter-spacing: 1px; margin-bottom: 3px; font-family: 'Orbitron', sans-serif; }
+    .dynamic-alert:hover { transform: translateX(3px); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width:860px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .hw-grid { grid-template-columns: 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .fps-row { grid-template-columns: repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- HEADER -->
+  <header class="glass header">
+    <h1>⚡ DONANIM TERMİNALİ ⚡</h1>
+    <div class="header-sub">STEAM ANALİZ SİSTEMİ · DONANIM KARAR DESTEĞİ · v2.0</div>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- LEFT COL -->
+    <div class="left-col">
+      <div class="glass input-panel">
+        <div class="panel-title">🎮 STEAM GİRİŞİ</div>
+        <label class="input-label">Steam64 ID</label>
+        <input class="steam-input" id="steamId" type="text" placeholder="76561198xxxxxxxxx" maxlength="17" spellcheck="false">
+        <div class="hint-text">
+          Steam64 ID bulmak için → <a href="https://steamid.io" target="_blank">steamid.io</a><br>
+          Profil gizliyse analiz kısmı çalışmaz.
+        </div>
+        <button class="scan-btn" onclick="startScan()" id="scanBtn">⟁ SİSTEMİ TARA</button>
+      </div>
+
+      <div class="glass status-panel" id="statusPanel">
+        <div id="statusLog"></div>
+      </div>
+
+      <!-- DYNAMIC ALERTS (injected after scan) -->
+      <div id="dynamicAlerts"></div>
+
+      <!-- NAV PANELS -->
+      <div class="nav-panels">
+        <a class="nav-panel cyan-nav" href="oyun-bagimliligi.html">
+          <span class="nav-panel-icon">🧠</span>
+          <div class="nav-panel-title">OYUN BAĞIMLILIĞI</div>
+          <div class="nav-panel-desc">Bağımlılık belirtileri,<br>risk analizi ve sağlıklı alışkanlıklar</div>
+          <span class="nav-panel-arrow">›</span>
+        </a>
+        <a class="nav-panel pink-nav" href="surdurulebilirlik.html">
+          <span class="nav-panel-icon">♻</span>
+          <div class="nav-panel-title">SÜRDÜRÜLEBİLİRLİK</div>
+          <div class="nav-panel-desc">Dijital e-atık, bilinçli tüketim<br>ve uzun ömürlü sistem kurma</div>
+          <span class="nav-panel-arrow">›</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- RIGHT COL -->
+    <div class="right-col" id="rightCol">
+
+      <!-- Empty state -->
+      <div class="glass" id="emptyState">
+        <div class="empty-state">
+          <div class="empty-icon">⬡</div>
+          <div class="empty-title">BAĞLANTI BEKLENİYOR</div>
+          <div class="empty-sub">Steam64 ID girin ve sistemi tarayın. Oyun geçmişiniz analiz edilip size özel donanım önerileri sunulacak.</div>
+        </div>
+      </div>
+
+      <!-- Loader -->
+      <div class="glass loader-wrap" id="loaderWrap">
+        <div class="loader"></div>
+        <div class="loader-text">VERİLER İŞLENİYOR</div>
+        <div class="loader-steps" id="loaderSteps">▸ Steam API bağlantısı...<br>▸ Oyun kütüphanesi çekiliyor...<br>▸ Profil analiz ediliyor...</div>
+      </div>
+
+      <!-- Injected content -->
+      <div id="profileSection"></div>
+      <div id="resultSection"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════
+   DONANIM TERMİNALİ — Frontend JS v3.0
+   Steam → Analiz → 6 Tier (NVIDIA + AMD)
+══════════════════════════════════════════════════════ */
+
+const API_BASE = 'http://localhost:3000';
+
+/* ─── KEYWORD LISTS ─────────────────────────────────── */
+const FPS_KW   = ['counter-strike','cs2','valorant','apex','overwatch','rainbow six','call of duty','battlefield','halo','quake','doom','warzone','escape from tarkov','playerunknown','pubg','team fortress','paladins','splitgate','hunt: showdown'];
+const AAA_KW   = ['cyberpunk','witcher','red dead','elden ring','starfield','assassin','grand theft','gta','horizon','god of war','spider-man','hogwarts','death stranding','dying light','resident evil','dark souls','sekiro','monster hunter','final fantasy','dragon age','mass effect','batman'];
+const INDIE_KW = ['stardew','hollow knight','celeste','hades','undertale','terraria','minecraft','factorio','rimworld','slay the spire','vampire survivors','cuphead','dead cells','binding of isaac','spelunky','among us','fall guys','rocket league'];
+
+function classifyGame(name) {
+  const n = name.toLowerCase();
+  if (FPS_KW.some(k => n.includes(k)))   return 'fps';
+  if (AAA_KW.some(k => n.includes(k)))   return 'aaa';
+  if (INDIE_KW.some(k => n.includes(k))) return 'indie';
+  return 'other';
+}
+
+/* ─── PROCESS GAMES ─────────────────────────────────── */
+function processGames(games) {
+  if (!games || games.length === 0) return null;
+  const sorted   = [...games].sort((a, b) => b.playtime_forever - a.playtime_forever);
+  const top3     = sorted.slice(0, 3);
+  const top10    = sorted.slice(0, 10);
+  const totalMin = games.reduce((s, g) => s + (g.playtime_forever || 0), 0);
+
+  var sc = { fps: 0, aaa: 0, indie: 0, other: 0 };
+  top10.forEach(function(g) { sc[classifyGame(g.name)] += g.playtime_forever; });
+  var tot = Object.values(sc).reduce(function(a, b) { return a + b; }, 0) || 1;
+  var dist = {
+    fps:   Math.round(sc.fps   / tot * 100),
+    aaa:   Math.round(sc.aaa   / tot * 100),
+    indie: Math.round(sc.indie / tot * 100),
+    other: Math.round(sc.other / tot * 100),
+  };
+
+  var type = 'aaa';
+  if (sc.fps > sc.aaa && sc.fps > sc.indie) type = 'fps';
+  else if (sc.indie > sc.aaa)               type = 'indie';
+
+  var avgHPG    = (totalMin / 60) / Math.max(games.length, 1);
+  var intensity = Math.max(10, Math.min(100, Math.round(avgHPG * 3 + (totalMin / 60 / 500) * 30)));
+
+  var gts, gss, grs, pts;
+  if (type === 'fps')   { gts = 70; gss = 60; grs = 55; pts = Math.min(90, intensity); }
+  else if (type === 'aaa') { gts = 90; gss = 85; grs = 80; pts = Math.min(90, intensity); }
+  else                  { gts = 45; gss = 40; grs = 40; pts = Math.min(90, intensity); }
+
+  var needScore = Math.round(gts * 0.40 + gss * 0.25 + grs * 0.20 + pts * 0.15);
+  var labels = { fps: 'Rekabetçi FPS', aaa: 'AAA / Story', indie: 'Indie / Casual' };
+
+  return {
+    totalGames: games.length,
+    totalHours: Math.round(totalMin / 60),
+    top3: top3.map(function(g) { return { name: g.name, hours: Math.round(g.playtime_forever / 60) }; }),
+    dist: dist, type: type, label: labels[type],
+    intensity: intensity, needScore: needScore,
+    gts: gts, gss: gss, grs: grs, pts: pts,
+  };
+}
+
+/* ─── 6 TIER SYSTEM ─────────────────────────────────── */
+var TIERS = {
+  ultra_budget: {
+    tag: 'TIER 6', label: 'ULTRA BÜTÇE', color: '#a0a0ff',
+    target: '1080p / 60 FPS — E-spor & Indie',
+    nvidiaCpu: 'Intel Core i3-12100F',
+    amdCpu:    'AMD Ryzen 5 5500',
+    nvidia: { gpu: 'NVIDIA GTX 1660 SUPER', vram: '6 GB GDDR6', perf: 52,
+      note: 'Turing mimarisi. DLSS yok ancak 1080p/60fps garantili. Ultra bütçenin en güçlü seçeneği.' },
+    amd: { gpu: 'AMD RX 6600', vram: '8 GB GDDR6', perf: 55,
+      note: 'RDNA2 — FSR 2.0 ile 1080p ultra kalite. 8 GB VRAM ile bu segmentte öne çıkar.' },
+    ram: '16 GB DDR4 3200MHz CL16',
+    storage: '512 GB Gen3 NVMe SSD',
+    storageNote: 'Giriş seviyesi NVMe. Indie ve e-spor için fazlasıyla yeterli.',
+    price: '450–650 $', life: '2-3 yıl',
+  },
+  budget: {
+    tag: 'TIER 5', label: 'BÜTÇE', color: '#00ccff',
+    target: '1080p / 100+ FPS — E-spor & Hafif AAA',
+    nvidiaCpu: 'Intel Core i5-12400F',
+    amdCpu:    'AMD Ryzen 5 5600X',
+    nvidia: { gpu: 'NVIDIA RTX 4060', vram: '8 GB GDDR6', perf: 63,
+      note: 'Ada Lovelace — DLSS 3 Frame Generation ve AV1 encode. Watt başına en iyi değer.' },
+    amd: { gpu: 'AMD RX 7600 XT', vram: '16 GB GDDR6', perf: 65,
+      note: 'RDNA3 — FSR 3.1. 16 GB VRAM bu segmentte rakipsiz. Gelecek oyunlara hazır.' },
+    ram: '16 GB DDR4 3600MHz CL16',
+    storage: '1 TB Gen3 NVMe SSD',
+    storageNote: 'Çoğu AAA oyunun yükleme sürelerini rahat karşılar.',
+    price: '700–950 $', life: '3-4 yıl',
+  },
+  balanced: {
+    tag: 'TIER 4', label: 'DENGELİ', color: '#00ffcc',
+    target: '1440p / 60-100 FPS — AAA & FPS Dengesi',
+    nvidiaCpu: 'Intel Core i5-13600K',
+    amdCpu:    'AMD Ryzen 5 7600X',
+    nvidia: { gpu: 'NVIDIA RTX 4070', vram: '12 GB GDDR6X', perf: 74,
+      note: 'DLSS 3 + Frame Gen. 1440p rasterization ve RT dengesi mükemmel.' },
+    amd: { gpu: 'AMD RX 7700 XT', vram: '12 GB GDDR6', perf: 71,
+      note: 'RDNA3 — FSR 3.1. Rasterization performansında NVIDIA ile başa baş, fiyat avantajlı.' },
+    ram: '32 GB DDR5 5600MHz CL36',
+    storage: '1 TB Gen4 NVMe M.2 (5000 MB/s)',
+    storageNote: 'Gen4 hızı — DirectStorage ile AAA yükleme sürelerini dramatik kısaltır.',
+    price: '1.100–1.450 $', life: '4-5 yıl',
+  },
+  performance: {
+    tag: 'TIER 3', label: 'PERFORMANS', color: '#00ffff',
+    target: '1440p / 144 FPS  •  4K / 60 FPS — AAA Ultra',
+    nvidiaCpu: 'Intel Core i7-13700K',
+    amdCpu:    'AMD Ryzen 7 7700X',
+    nvidia: { gpu: 'NVIDIA RTX 4070 SUPER', vram: '12 GB GDDR6X', perf: 81,
+      note: 'RTX 4070 Ti performansına yakın, çok daha iyi fiyat. DLSS 3 Frame Generation dahil.' },
+    amd: { gpu: 'AMD RX 7800 XT', vram: '16 GB GDDR6', perf: 79,
+      note: 'RDNA3 sweet-spot. 1440p rasterization\'da RTX 4070 ile başa baş. 16 GB VRAM avantajı.' },
+    ram: '32 GB DDR5 6000MHz CL30',
+    storage: '2 TB Gen4 NVMe M.2 (7000 MB/s)',
+    storageNote: 'Yüksek hızlı Gen4 — açık dünya oyunları anlık yüklenir.',
+    price: '1.400–1.850 $', life: '4-5 yıl',
+  },
+  high_end: {
+    tag: 'TIER 2', label: 'ÜST DÜZEY', color: '#ff88ff',
+    target: '4K / 60-100 FPS — AAA Ray-Tracing + Streaming',
+    nvidiaCpu: 'Intel Core i9-14900K',
+    amdCpu:    'AMD Ryzen 7 7800X3D',
+    nvidia: { gpu: 'NVIDIA RTX 4080 SUPER', vram: '16 GB GDDR6X', perf: 90,
+      note: 'Full AD103 chip. 4K ultra + DLSS 3 ile 60fps üstü ray-tracing keyfi.' },
+    amd: { gpu: 'AMD RX 7900 XTX', vram: '24 GB GDDR6', perf: 88,
+      note: 'Ryzen 7800X3D ile 3D V-Cache combo — oyun CPU şampiyonu. 24 GB VRAM rakipsiz.' },
+    ram: '32 GB DDR5 6400MHz CL30',
+    storage: '2 TB Gen4 NVMe M.2 (7300 MB/s)',
+    storageNote: 'Flagship M.2 — neredeyse sıfır yükleme süresi.',
+    price: '2.200–2.800 $', life: '5-6 yıl',
+  },
+  enthusiast: {
+    tag: 'TIER 1', label: 'ENTHUSIAST', color: '#ff00ff',
+    target: '4K / 144 FPS — Hiçbir Uzlaşı Yok',
+    nvidiaCpu: 'Intel Core i9-14900KS',
+    amdCpu:    'AMD Ryzen 9 7950X3D',
+    nvidia: { gpu: 'NVIDIA RTX 4090', vram: '24 GB GDDR6X', perf: 100,
+      note: 'AD102 tam chip. Pazardaki en hızlı GPU. Hiçbir şey darboğaz yaratamaz.' },
+    amd: { gpu: 'AMD RX 7900 XTX (Liquid)', vram: '24 GB GDDR6', perf: 93,
+      note: 'Ryzen 9 7950X3D — çift CCD + 3D V-Cache. Hem oyun hem içerik üretimi mutlak zirve.' },
+    ram: '64 GB DDR5 6400MHz CL30',
+    storage: '4 TB Gen4 NVMe M.2 (7300 MB/s)',
+    storageNote: '4 TB — her oyun yüklü, hiçbir şey sil. Sıfır bekleme.',
+    price: '3.500–4.500 $', life: '6+ yıl',
+  },
+};
+
+var TIER_KEYS = ['ultra_budget', 'budget', 'balanced', 'performance', 'high_end', 'enthusiast'];
+
+/* ─── DECIDE ────────────────────────────────────────── */
+function decide(a) {
+  var n = a.needScore;
+  var rec;
+  if      (n >= 88) rec = 'enthusiast';
+  else if (n >= 72) rec = 'high_end';
+  else if (n >= 58) rec = 'performance';
+  else if (n >= 44) rec = 'balanced';
+  else if (n >= 28) rec = 'budget';
+  else              rec = 'ultra_budget';
+
+  var tierPerf = TIERS[rec].nvidia.perf;
+  var base = a.type === 'fps' ? 165 : 90;
+  var rf   = a.grs > 70 ? 2.1 : a.grs > 50 ? 1.5 : 1.0;
+  var avg  = Math.max(30, Math.round((base * tierPerf / 100) / rf));
+  var fps  = { min: Math.max(20, avg - 16), avg: avg, max: avg + 22, low: Math.max(15, avg - 28) };
+
+  var why = [];
+  if (a.type === 'fps')   why.push('FPS ağırlıklı profil → Yüksek kare hızı için CPU ve yüksek bellek bant genişliği önceliklendirildi.');
+  if (a.type === 'aaa')   why.push('AAA / Story profili → Ray-tracing ve 4K için güçlü GPU ve VRAM seçildi.');
+  if (a.type === 'indie') why.push('Indie / Casual profil → Bütçe odaklı, fazla güç israf etmeyen denge sistemi.');
+  if (a.grs > 70)         why.push('Yoğun AAA oyunlar 1440p+ çözünürlük gerektiriyor — GPU gereksinimi yüzde 35 arttı.');
+  if (a.intensity > 70)   why.push('Yüksek oyun yoğunluğu → Termal dayanıklılık ve uzun ömürlü bileşenler öncelikli.');
+  if (a.dist.fps > 60)    why.push('Kütüphanenin büyük çoğunluğu FPS — düşük gecikme için yüksek çekirdek hızlı CPU önerildi.');
+
+  var riskLevel = n > 72 ? 'DÜŞÜK' : n > 50 ? 'ORTA' : 'YÜKSEK';
+  var riskDot   = n > 72 ? 'low'   : n > 50 ? 'mid'  : 'high';
+  var riskText  = n > 72
+    ? '2+ yıl boyunca yeni nesil AAA oyunlar için hazır. Geleceğe güvenli.'
+    : n > 50
+    ? '3-4 yılda bazı AAA oyunlarda performans sınırına yaklaşılabilir.'
+    : 'Mevcut oyunlar için yeterli; 2 yıl içinde GPU yükseltimi planlanabilir.';
+
+  var upgrades = [];
+  if (rec === 'ultra_budget' || rec === 'budget')       upgrades.push({ when: '1-2 yıl', what: 'GPU → bir üst nesile geç' });
+  if (rec === 'balanced' || rec === 'performance')      upgrades.push({ when: '2-3 yıl', what: 'GPU yükseltimi — bir nesil atla' });
+  if (a.pts > 70)                                       upgrades.push({ when: '2 yıl',   what: 'RAM kapasitesini 2 katına çıkar' });
+  if (rec === 'enthusiast' || rec === 'high_end')       upgrades.push({ when: '4-5 yıl', what: 'Tam sistem yenileme — yeni nesil mimar.' });
+  else                                                  upgrades.push({ when: '3-4 yıl', what: 'Tam sistem yenileme döngüsü' });
+
+  var sus = Math.max(20, Math.round(100 - Math.abs(55 - n) * 0.85));
+  return { rec: rec, fps: fps, why: why, riskLevel: riskLevel, riskDot: riskDot, riskText: riskText, upgrades: upgrades, sus: sus };
+}
+
+/* ─── MOCK DATA ─────────────────────────────────────── */
+function mockGames() {
+  return [
+    { name: 'Counter-Strike 2',   playtime_forever: 38580 },
+    { name: 'Grand Theft Auto V', playtime_forever: 50400 },
+    { name: 'Rainbow Six Siege',  playtime_forever: 20700 },
+    { name: 'Cyberpunk 2077',     playtime_forever: 3900  },
+    { name: 'Stardew Valley',     playtime_forever: 2100  },
+    { name: 'Apex Legends',       playtime_forever: 12000 },
+    { name: 'The Witcher 3',      playtime_forever: 4800  },
+    { name: 'Hollow Knight',      playtime_forever: 1800  },
+    { name: 'Valorant',           playtime_forever: 9000  },
+    { name: 'Elden Ring',         playtime_forever: 3300  },
+  ];
+}
+
+/* ─── STATUS LOGGER ─────────────────────────────────── */
+function logStatus(msg, type) {
+  type = type || 'info';
+  var panel = document.getElementById('statusPanel');
+  var log   = document.getElementById('statusLog');
+  panel.classList.add('visible');
+  var icons = { info: '▸', ok: '✔', err: '✖' };
+  var div = document.createElement('div');
+  div.className = 'status-line' + (type === 'ok' ? ' ok' : type === 'err' ? ' err' : '');
+  div.innerHTML = '<span>' + (icons[type] || '▸') + '</span><span>' + msg + '</span>';
+  log.appendChild(div);
+}
+function clearStatus() {
+  document.getElementById('statusLog').innerHTML = '';
+  document.getElementById('statusPanel').classList.remove('visible');
+}
+
+/* ─── UI HELPERS ─────────────────────────────────────── */
+function showLoader() {
+  document.getElementById('loaderWrap').classList.add('visible');
+  document.getElementById('emptyState').style.display = 'none';
+}
+function hideLoader() {
+  document.getElementById('loaderWrap').classList.remove('visible');
+}
+function clearResults() {
+  document.getElementById('profileSection').innerHTML = '';
+  document.getElementById('resultSection').innerHTML = '';
+}
+
+/* ─── MAIN SCAN ─────────────────────────────────────── */
+async function startScan() {
+  var steamId = document.getElementById('steamId').value.trim();
+  if (!steamId)               { logStatus('Steam64 ID giriniz.', 'err'); return; }
+  if (!/^\d{17}$/.test(steamId)) { logStatus('Geçersiz format — 17 haneli sayı olmalı.', 'err'); return; }
+
+  clearStatus();
+  clearResults();
+  showLoader();
+  document.getElementById('scanBtn').disabled = true;
+
+  var games, isOffline = false;
+
+  try {
+    logStatus('Steam API bağlantısı kuruluyor...');
+    var res = await fetch(API_BASE + '/api/steam/' + steamId);
+    if (!res.ok) {
+      var errData = await res.json().catch(function() { return {}; });
+      throw new Error(errData.error || 'Sunucu hatasi (' + res.status + ')');
+    }
+    var data = await res.json();
+    if (data.rawGames && data.rawGames.length > 0) {
+      games = data.rawGames;
+      logStatus(data.totalGames + ' oyun bulundu — ' + data.totalHours + ' saat toplam.', 'ok');
+      logStatus('Profil tipi: ' + ((data.classification && data.classification.type) ? data.classification.type.toUpperCase() : 'ANALIZ EDILIYOR'), 'ok');
+    } else {
+      throw new Error('Oyun verisi alinamadi. Profil gizli olabilir.');
+    }
+  } catch (e) {
+    logStatus(e.message, 'err');
+    logStatus('Cevrimdisi demo modu aktif — ornek veri kullaniliyor.', 'ok');
+    games = mockGames();
+    isOffline = true;
+  }
+
+  logStatus('Profil analiz ediliyor...', 'info');
+  var analysis = processGames(games);
+  if (!analysis) {
+    hideLoader();
+    logStatus('Oyun verisi islenemedi.', 'err');
+    document.getElementById('scanBtn').disabled = false;
+    return;
+  }
+  var dec = decide(analysis);
+  logStatus('Render ediliyor...', 'ok');
+
+  setTimeout(function() {
+    hideLoader();
+    renderProfile(steamId, analysis, isOffline);
+    renderResult(analysis, dec);
+    renderAlerts(analysis, dec);
+    document.getElementById('scanBtn').disabled = false;
+  }, 600);
+}
+
+/* ─── RENDER PROFILE ─────────────────────────────────── */
+function renderProfile(steamId, a, isOffline) {
+  var emojiMap = { fps: '🎯', aaa: '🎮', indie: '🕹️' };
+  var emoji    = emojiMap[a.type] || '🎮';
+  var badgeMap = { fps: 'FPS OYUNCUSU', aaa: 'AAA OYUNCUSU', indie: 'CASUAL OYUNCU' };
+  var badgeLbl = badgeMap[a.type] || 'OYUNCU';
+  var maxH     = Math.max.apply(null, a.top3.map(function(g) { return g.hours; }).concat([1]));
+
+  var topGamesHTML = a.top3.map(function(g, i) {
+    var colors = ['var(--cyan)', 'var(--pink)', 'var(--green)'];
+    return '<div class="top-game anim anim-d' + (i + 1) + '">' +
+      '<div class="game-rank">#' + (i + 1) + '</div>' +
+      '<div class="game-bar-wrap">' +
+        '<div class="game-name">' + esc(g.name) + '</div>' +
+        '<div class="game-bar-bg"><div class="game-bar-fill" id="bar' + i + '" style="width:0%;background:' + colors[i] + '"></div></div>' +
+      '</div>' +
+      '<div class="game-hours">' + g.hours + 's</div>' +
+    '</div>';
+  }).join('');
+
+  var genreRows = [
+    { key: 'fps',   label: 'FPS',   pct: a.dist.fps   },
+    { key: 'aaa',   label: 'AAA',   pct: a.dist.aaa   },
+    { key: 'indie', label: 'INDIE', pct: a.dist.indie  },
+    { key: 'other', label: 'DİĞER', pct: a.dist.other  },
+  ].filter(function(r) { return r.pct > 0; }).map(function(r) {
+    return '<div class="genre-row">' +
+      '<div class="genre-label">' + r.label + '</div>' +
+      '<div class="genre-track"><div class="genre-fill ' + r.key + '" id="gf-' + r.key + '" style="width:0%"></div></div>' +
+      '<div class="genre-pct ' + r.key + '">' + r.pct + '%</div>' +
+    '</div>';
+  }).join('');
+
+  var C    = 2 * Math.PI * 24;
+  var dash = (a.intensity / 100) * C;
+
+  var offlineHtml = isOffline
+    ? '<div style="margin-bottom:14px;padding:8px 12px;border-radius:6px;background:rgba(255,136,0,0.08);border:1px solid rgba(255,136,0,0.28);font-family:var(--mono);font-size:11px;color:#ff8800;">⚡ CEVRIMDISI DEMO — Ornek veri gosteriliyor.</div>'
+    : '<div style="margin-bottom:14px;padding:8px 12px;border-radius:6px;background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.25);font-family:var(--mono);font-size:11px;color:#00ff88;">✔ GERCEK STEAM VERISI — Steam ID: ' + esc(steamId) + '</div>';
+
+  document.getElementById('profileSection').innerHTML =
+    '<div class="glass profile-card anim">' +
+      '<div class="panel-title">👤 OYUNCU PROFİLİ</div>' +
+      offlineHtml +
+      '<div class="profile-top">' +
+        '<div class="avatar-ring">' + emoji + '</div>' +
+        '<div class="profile-info">' +
+          '<div class="profile-name">' + esc(a.label) + '</div>' +
+          '<div class="profile-id">' + esc(steamId) + '</div>' +
+        '</div>' +
+        '<div class="type-badge ' + a.type + '">' + badgeLbl + '</div>' +
+      '</div>' +
+      '<div class="stat-row anim anim-d1">' +
+        '<div class="stat-block"><div class="stat-num">' + a.totalGames + '</div><div class="stat-label">Toplam Oyun</div></div>' +
+        '<div class="stat-block"><div class="stat-num pink">' + a.totalHours.toLocaleString() + '</div><div class="stat-label">Toplam Saat</div></div>' +
+        '<div class="stat-block"><div class="stat-num green">' + a.needScore + '</div><div class="stat-label">İhtiyaç Skoru</div></div>' +
+      '</div>' +
+      '<div class="section-sub anim anim-d2">EN ÇOK OYNANAN</div>' +
+      topGamesHTML +
+      '<div class="section-sub anim anim-d3" style="margin-top:16px">TÜR DAĞILIMI</div>' +
+      '<div class="genre-grid anim anim-d3">' + genreRows + '</div>' +
+      '<div class="intensity-row anim anim-d4">' +
+        '<div class="i-donut">' +
+          '<svg width="60" height="60" viewBox="0 0 60 60">' +
+            '<circle cx="30" cy="30" r="24" fill="none" stroke="rgba(255,0,255,0.10)" stroke-width="5"/>' +
+            '<circle cx="30" cy="30" r="24" fill="none" stroke="var(--pink)" stroke-width="5"' +
+              ' stroke-dasharray="' + dash.toFixed(1) + ' ' + C.toFixed(1) + '" stroke-linecap="round"' +
+              ' style="filter:drop-shadow(0 0 4px var(--pink))"/>' +
+          '</svg>' +
+          '<div class="i-donut-text">' + a.intensity + '</div>' +
+        '</div>' +
+        '<div class="i-info">' +
+          '<div class="i-title">OYUNCU YOĞUNLUK SKORU</div>' +
+          '<div class="i-desc">' + intensityLabel(a.intensity) + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+
+  requestAnimationFrame(function() {
+    setTimeout(function() {
+      a.top3.forEach(function(g, i) {
+        var el = document.getElementById('bar' + i);
+        if (el) el.style.width = Math.round((a.top3[i].hours / maxH) * 100) + '%';
+      });
+      ['fps', 'aaa', 'indie', 'other'].forEach(function(k) {
+        var el = document.getElementById('gf-' + k);
+        if (el) el.style.width = a.dist[k] + '%';
+      });
+    }, 80);
+  });
+}
+
+function intensityLabel(s) {
+  if (s > 80) return 'Aşırı yoğun oyuncu. Günde 3+ saat ortalama. Sistem maksimum stress altında olacak.';
+  if (s > 55) return 'Düzenli aktif oyuncu. Hafta sonu uzun seanslar. Dengeli sistem gerektirir.';
+  return 'Gündelik / casual kullanım. Düşük-orta bütçe sistem yeterli olacak.';
+}
+
+/* ─── RENDER RESULT ─────────────────────────────────── */
+function renderResult(a, d) {
+
+  // Tier sekmeler
+  var tierScroll = TIER_KEYS.map(function(k) {
+    var t = TIERS[k], isRec = (k === d.rec);
+    var activeStyle = isRec
+      ? 'border-color:' + t.color + ';color:' + t.color + ';background:' + t.color + '18;box-shadow:0 0 14px ' + t.color + '44'
+      : '';
+    return '<button class="tier-tab' + (isRec ? ' active' : '') + '" id="tab-' + k + '"' +
+      ' style="' + activeStyle + '"' +
+      ' onclick="showTier(\'' + k + '\')">' +
+      t.label + '<span class="tier-tag">' + t.tag + (isRec ? ' ★' : '') + '</span>' +
+    '</button>';
+  }).join('');
+
+  // Tier paneller
+  var panels = TIER_KEYS.map(function(k) {
+    var t = TIERS[k], isRec = (k === d.rec);
+
+    var perfBarN =
+      '<div style="height:4px;border-radius:2px;background:rgba(255,255,255,0.06);margin-top:6px">' +
+        '<div style="height:100%;width:' + t.nvidia.perf + '%;border-radius:2px;' +
+          'background:linear-gradient(90deg,rgba(118,185,0,0.5),#76b900);' +
+          'box-shadow:0 0 6px rgba(118,185,0,0.4)"></div>' +
+      '</div>';
+
+    var perfBarA =
+      '<div style="height:4px;border-radius:2px;background:rgba(255,255,255,0.06);margin-top:6px">' +
+        '<div style="height:100%;width:' + t.amd.perf + '%;border-radius:2px;' +
+          'background:linear-gradient(90deg,rgba(237,28,36,0.5),#ed1c24);' +
+          'box-shadow:0 0 6px rgba(237,28,36,0.4)"></div>' +
+      '</div>';
+
+    var recBadge = isRec
+      ? '<div class="rec-badge" style="border-color:' + t.color + ';color:' + t.color + ';background:' + t.color + '18;box-shadow:0 0 12px ' + t.color + '33">★ ÖNERİLEN — ' + t.label + '</div>'
+      : '';
+
+    return '<div class="tier-panel' + (isRec ? ' active' : '') + '" id="panel-' + k + '">' +
+      recBadge +
+      '<div style="font-family:var(--mono);font-size:10px;color:' + t.color + ';margin-bottom:14px;letter-spacing:1px;opacity:0.8">▸ HEDEF: ' + t.target + '</div>' +
+      // Brand tabs
+      '<div class="brand-tabs" id="brands-' + k + '">' +
+        '<button class="brand-tab nvidia active" onclick="showBrand(\'' + k + '\',\'nvidia\')">' +
+          '<span style="color:#76b900">⬡</span> NVIDIA' +
+        '</button>' +
+        '<button class="brand-tab amd" onclick="showBrand(\'' + k + '\',\'amd\')">' +
+          '<span style="color:#ed1c24">⬡</span> AMD' +
+        '</button>' +
+      '</div>' +
+      // NVIDIA panel
+      '<div class="brand-panel" id="brand-' + k + '-nvidia">' +
+        '<div class="hw-grid">' +
+          '<div class="hw-card nvidia-card">' +
+            '<div class="hw-card-label" style="color:#76b900">GPU — NVIDIA</div>' +
+            '<div class="hw-card-val">' + t.nvidia.gpu + '</div>' +
+            '<div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:4px">' + t.nvidia.vram + '</div>' +
+            perfBarN +
+            '<div style="font-family:var(--mono);font-size:9px;color:rgba(118,185,0,0.65);margin-top:3px">PERF: ' + t.nvidia.perf + '/100</div>' +
+          '</div>' +
+          '<div class="hw-card">' +
+            '<div class="hw-card-label">CPU</div>' +
+            '<div class="hw-card-val">' + t.nvidiaCpu + '</div>' +
+          '</div>' +
+          '<div class="hw-card">' +
+            '<div class="hw-card-label">RAM</div>' +
+            '<div class="hw-card-val">' + t.ram + '</div>' +
+          '</div>' +
+          '<div class="hw-card">' +
+            '<div class="hw-card-label">TAHMİNİ FİYAT</div>' +
+            '<div class="hw-card-val" style="color:var(--pink)">' + t.price + '</div>' +
+          '</div>' +
+          '<div class="hw-card full">' +
+            '<div class="hw-card-label">NEDEN NVIDIA?</div>' +
+            '<div class="hw-card-val" style="font-size:12px;color:rgba(180,215,180,0.9)">' + t.nvidia.note + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      // AMD panel
+      '<div class="brand-panel" id="brand-' + k + '-amd" style="display:none">' +
+        '<div class="hw-grid">' +
+          '<div class="hw-card amd-card">' +
+            '<div class="hw-card-label" style="color:#ed1c24">GPU — AMD</div>' +
+            '<div class="hw-card-val">' + t.amd.gpu + '</div>' +
+            '<div style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:4px">' + t.amd.vram + '</div>' +
+            perfBarA +
+            '<div style="font-family:var(--mono);font-size:9px;color:rgba(237,28,36,0.65);margin-top:3px">PERF: ' + t.amd.perf + '/100</div>' +
+          '</div>' +
+          '<div class="hw-card">' +
+            '<div class="hw-card-label">CPU</div>' +
+            '<div class="hw-card-val">' + t.amdCpu + '</div>' +
+          '</div>' +
+          '<div class="hw-card">' +
+            '<div class="hw-card-label">RAM</div>' +
+            '<div class="hw-card-val">' + t.ram + '</div>' +
+          '</div>' +
+          '<div class="hw-card">' +
+            '<div class="hw-card-label">TAHMİNİ FİYAT</div>' +
+            '<div class="hw-card-val" style="color:var(--pink)">' + t.price + '</div>' +
+          '</div>' +
+          '<div class="hw-card full">' +
+            '<div class="hw-card-label">NEDEN AMD?</div>' +
+            '<div class="hw-card-val" style="font-size:12px;color:rgba(215,180,180,0.9)">' + t.amd.note + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      // Ortak depolama
+      '<div class="hw-grid" style="margin-top:10px">' +
+        '<div class="hw-card full">' +
+          '<div class="hw-card-label">DEPOLAMA</div>' +
+          '<div class="hw-card-val">' + t.storage + '</div>' +
+          '<div class="storage-note">' + t.storageNote + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:10px;margin-bottom:4px;letter-spacing:1px">' +
+        '▸ TAHMINI KULLANIM ÖMRÜ: <span style="color:var(--green)">' + t.life + '</span>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var susC    = 2 * Math.PI * 26;
+  var susDash = (d.sus / 100) * susC;
+
+  var whyHTML = d.why.map(function(w) {
+    return '<div class="why-item"><span class="why-arrow">▸</span><span>' + w + '</span></div>';
+  }).join('');
+
+  var upgradeHTML = d.upgrades.map(function(u) {
+    return '<div class="upgrade-item"><div class="upgrade-when">▸ ' + u.when + '</div><div class="upgrade-what">' + u.what + '</div></div>';
+  }).join('');
+
+  document.getElementById('resultSection').innerHTML =
+    '<div class="glass result-panel anim">' +
+      '<div class="panel-title">⚙ DONANIM ÖNERİSİ</div>' +
+      '<div class="tier-tabs-scroll">' + tierScroll + '</div>' +
+      panels +
+      '<div class="section-sub" style="margin-top:4px">KARE HIZI SİMÜLASYONU</div>' +
+      '<div class="fps-row">' +
+        '<div class="fps-block"><div class="fps-num">' + d.fps.min + '</div><div class="fps-lbl">MIN FPS</div></div>' +
+        '<div class="fps-block"><div class="fps-num">' + d.fps.avg + '</div><div class="fps-lbl">ORT FPS</div></div>' +
+        '<div class="fps-block"><div class="fps-num">' + d.fps.max + '</div><div class="fps-lbl">MAX FPS</div></div>' +
+        '<div class="fps-block"><div class="fps-num">' + d.fps.low + '</div><div class="fps-lbl">%1 LOW</div></div>' +
+      '</div>' +
+      '<div class="why-block">' +
+        '<div class="why-title">▸ NEDEN BU SİSTEM?</div>' +
+        whyHTML +
+      '</div>' +
+      '<div class="two-col">' +
+        '<div class="info-block">' +
+          '<div class="info-title pink">RİSK ANALİZİ</div>' +
+          '<div class="risk-row"><div class="risk-dot ' + d.riskDot + '"></div><div class="risk-text"><strong>' + d.riskLevel + ' RİSK</strong></div></div>' +
+          '<div class="risk-text" style="margin-left:15px;margin-top:5px">' + d.riskText + '</div>' +
+        '</div>' +
+        '<div class="info-block">' +
+          '<div class="info-title green">YÜKSELTİM YOLU</div>' +
+          upgradeHTML +
+        '</div>' +
+      '</div>' +
+      '<div class="score-footer">' +
+        '<div class="sus-ring">' +
+          '<svg width="62" height="62" viewBox="0 0 62 62">' +
+            '<circle cx="31" cy="31" r="26" fill="none" stroke="rgba(255,0,255,0.10)" stroke-width="5"/>' +
+            '<circle cx="31" cy="31" r="26" fill="none" stroke="var(--pink)" stroke-width="5"' +
+              ' stroke-dasharray="' + susDash.toFixed(1) + ' ' + susC.toFixed(1) + '" stroke-linecap="round"' +
+              ' style="filter:drop-shadow(0 0 5px var(--pink))"/>' +
+          '</svg>' +
+          '<div class="sus-ring-text">' + d.sus + '</div>' +
+        '</div>' +
+        '<div class="sus-info">' +
+          '<div class="sus-title">SÜRDÜRÜLEBİLİRLİK SKORU</div>' +
+          '<div class="sus-desc">' + (d.sus > 75 ? 'Mükemmel eşleşme — sistem profilinize tam uygun.' : d.sus > 55 ? 'İyi denge — bütçe ve performans dengeli.' : 'Bütçe odaklı tavsiye — kısa vadeli çözüm.') + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ─── DYNAMIC ALERTS ────────────────────────────────── */
+function renderAlerts(analysis, decision) {
+  var container = document.getElementById('dynamicAlerts');
+  container.innerHTML = '';
+
+  if (analysis.intensity > 75 || analysis.totalHours > 3000) {
+    var el = document.createElement('a');
+    el.href = 'oyun-bagimliligi.html';
+    el.className = 'dynamic-alert red-alert';
+    el.innerHTML = '<span class="alert-icon">⚠</span><div class="alert-text"><strong>YÜKSEK OYUN SÜRESİ TESPİT EDİLDİ</strong>' + analysis.totalHours.toLocaleString() + ' saat kayıtlı. Oyun bağımlılığı riski mevcut.</div>';
+    container.appendChild(el);
+  }
+
+  if (decision.sus < 50 || analysis.needScore < 42) {
+    var el2 = document.createElement('a');
+    el2.href = 'surdurulebilirlik.html';
+    el2.className = 'dynamic-alert orange-alert';
+    el2.innerHTML = '<span class="alert-icon">♻</span><div class="alert-text"><strong>SÜRDÜRÜLEBİLİRLİK RİSKİ</strong>Sistem ihtiyacın üzerinde olabilir. E-atık ve enerji tüketimini incele.</div>';
+    container.appendChild(el2);
+  }
+}
+
+/* ─── TIER / BRAND SWITCHERS ────────────────────────── */
+function showTier(k) {
+  TIER_KEYS.forEach(function(t) {
+    var panel = document.getElementById('panel-' + t);
+    var tab   = document.getElementById('tab-' + t);
+    if (panel) panel.classList.toggle('active', t === k);
+    if (tab) {
+      tab.classList.toggle('active', t === k);
+      if (t === k) {
+        var c = TIERS[k].color;
+        tab.style.borderColor = c;
+        tab.style.color = c;
+        tab.style.background = c + '18';
+        tab.style.boxShadow = '0 0 14px ' + c + '44';
+      } else {
+        tab.style.borderColor = '';
+        tab.style.color = '';
+        tab.style.background = '';
+        tab.style.boxShadow = '';
+      }
+    }
+  });
+}
+
+function showBrand(tierKey, brand) {
+  ['nvidia', 'amd'].forEach(function(b) {
+    var panel = document.getElementById('brand-' + tierKey + '-' + b);
+    var tab   = document.querySelector('#brands-' + tierKey + ' .brand-tab.' + b);
+    if (panel) panel.style.display = (b === brand) ? 'block' : 'none';
+    if (tab)   tab.classList.toggle('active', b === brand);
+  });
+}
+
+/* ─── MISC ───────────────────────────────────────────── */
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+</script>
+</body>
+</html>
